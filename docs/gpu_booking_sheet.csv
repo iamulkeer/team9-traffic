@@ -1,0 +1,3 @@
+date,start,end,member,part,job_name,slurm_job_id,slice,requested_time,actual_hours,budget_left_h,status,notes
+2026-12-03,10:00,10:10,Ulkar,1,gpu_check,,1g.20gb (debug),00:05:00,,145,planned,torch cu128 check
+,,,,,,,,,,,,

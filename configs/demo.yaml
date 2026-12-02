@@ -1,0 +1,23 @@
+# End-to-end demo config:  python -m pipeline.run_demo --config configs/demo.yaml --serve
+dataset: baku-sim              # data/processed/baku-sim (python -m baku_sim.convert)
+fallback_dataset: mock-la      # used if baku-sim is not built yet
+out: outputs/demo
+
+cameras:
+  - config: data/mock/camera_config.yaml   # Part 2 replaces with real camera_config.yaml
+    video: data/videos/cam01.mp4           # raw video for cv.infer_video
+    mock_obs: data/mock/cv_obs.parquet     # used until Part 2 is ready
+    mock_video: data/mock/annotated.mp4
+
+# test-split forecasts written by Parts 3/4 (contract v1). {dataset} is substituted.
+forecast_files:
+  gwnet: /data/teams/team9/outputs/gnn/{dataset}/forecast.parquet
+  stgcn: /data/teams/team9/outputs/gnn_stgcn/{dataset}/forecast.parquet
+  lstm: /data/teams/team9/outputs/ts/{dataset}/forecast.parquet
+  transformer: /data/teams/team9/outputs/ts_transformer/{dataset}/forecast.parquet
+baseline_models: [ha, lightgbm]  # used when none of the files above exists
+
+rl_eval: /data/teams/team9/outputs/rl/rl_eval.csv   # Part 5
+mock_rl_eval: data/mock/rl_eval.csv
+
+demo_origin: null   # index into X.npy; null = a third of the way into the test split

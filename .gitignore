@@ -1,0 +1,49 @@
+# SECRETS: server access file (VPN private key + workspace token). Never commit.
+*.conf
+README-team9.md
+team9/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data & artifacts: never commit them. Shared copies live in /data/teams/team9/
+data/*
+!data/raw/
+data/raw/*
+!data/raw/sensor_graph/
+mlruns/
+outputs/
+checkpoints/
+runs/
+wandb/
+*.h5
+*.npz
+*.npy
+*.parquet
+*.pt
+*.pth
+*.ckpt
+*.mp4
+*.avi
+
+# Slurm logs (folder kept: Slurm does not create it)
+logs/*
+!logs/.gitkeep
+slurm-*.out
+
+# SUMO outputs
+*.out.xml
+sim_out/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
