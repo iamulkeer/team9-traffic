@@ -1,0 +1,20 @@
+# Part 2: YOLO26n on UA-DETRAC.  python -m cv.train --config configs/cv_yolo26n.yaml
+# Everything under `train:` is passed to ultralytics model.train() as is.
+run_name: cv_yolo26n
+model: yolo26n.pt                                  # COCO-pretrained, fine-tuned on 4 UA-DETRAC classes
+data: ${TEAM9_DATA}/detrac_yolo/data.yaml          # python -m cv.detrac prepare ...
+train:
+  epochs: 40
+  patience: 10          # stop early if val fitness has not improved for 10 epochs
+  imgsz: 960            # UA-DETRAC frames are 960x540; 640 loses many small/far vehicles
+  batch: 32             # estimate ~11 GB at 960 with AMP; check GPU_mem in the smoke-test log
+  workers: 8            # sbatch --cpus-per-task=8 --mem=32G (capped at SLURM_CPUS_PER_TASK)
+  optimizer: auto
+  cos_lr: true
+  close_mosaic: 5
+  amp: true
+  cache: false          # 16k images at 960 do not fit in a 32 GB job as RAM cache
+  seed: 0
+  deterministic: false
+  plots: true
+  val: true
