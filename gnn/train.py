@@ -62,6 +62,13 @@ def build_model(cfg: dict, adj: np.ndarray, device="cpu") -> torch.nn.Module:
     raise ValueError(f"unknown model {name}")
 
 
+def save_atomic(obj, path: Path) -> None:
+    """Write to a temp file, then rename: a crash or power loss never leaves a broken checkpoint."""
+    tmp = Path(path).with_suffix(".tmp")
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
+
+
 def masked_mae_loss(pred: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
     """Training loss: MAE over observed targets (speed 0 = missing)."""
     mask = (y != 0).float()
@@ -278,7 +285,7 @@ def main(argv=None) -> None:
             improved = v < best_val - 1e-4
             if improved:
                 best_val, best_epoch, bad = v, epoch, 0
-                torch.save(
+                save_atomic(
                     {"model": model.state_dict(), "epoch": epoch, "val_mae": v}, rdir / "best.pt"
                 )
             else:
@@ -297,7 +304,7 @@ def main(argv=None) -> None:
                 "rng": copy.deepcopy(rng.bit_generator.state),
                 "torch_rng": torch.get_rng_state(),
             }
-            torch.save(state, rdir / "last.pt")
+            save_atomic(state, rdir / "last.pt")
             if mlrun is not None:
                 import mlflow
 
@@ -315,7 +322,7 @@ def main(argv=None) -> None:
         res = final_eval(model, batcher, ds, run, rdir, bs * 2, device)
         ck = torch.load(rdir / "last.pt", map_location="cpu", weights_only=False)
         ck["done"] = True
-        torch.save(ck, rdir / "last.pt")
+        save_atomic(ck, rdir / "last.pt")
         if mlrun is not None:
             from eval.forecast_metrics import log_to_mlflow
 
