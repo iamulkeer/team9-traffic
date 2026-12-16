@@ -1,6 +1,6 @@
 import numpy as np
 
-from baselines.models import SARIMA, HistoricalAverage, LightGBMLags
+from baselines.models import SARIMA, HistoricalAverage, LightGBMLags, Persistence
 from data_etl.dataset import load
 from eval.forecast_metrics import horizon_metrics
 
@@ -10,7 +10,7 @@ def test_baselines_shapes_and_order(mock_env):
     t = ds.origins("test")
     y_true = np.asarray(ds.X[..., 0])[t[:, None] + np.array([2, 5, 8, 11])[None, :]]
     res = {}
-    for M in (HistoricalAverage, SARIMA, LightGBMLags):
+    for M in (Persistence, HistoricalAverage, SARIMA, LightGBMLags):
         m = M(n_jobs=1) if M is SARIMA else M()
         y = m.fit(ds).predict(t, (3, 6, 9, 12))
         assert y.shape == (len(t), 4, ds.N) and np.isfinite(y).all()

@@ -27,7 +27,13 @@ from eval.forecast_metrics import HORIZONS, evaluate_forecast, speed_to_pcong, s
 from .models import MODELS
 
 
-def run(dataset: str, models=("ha", "sarima", "lightgbm"), out=None, split="test", mlflow=False):
+def run(
+    dataset: str,
+    models=("persistence", "ha", "sarima", "lightgbm"),
+    out=None,
+    split="test",
+    mlflow=False,
+):
     ds = load(dataset, mmap=False)
     out = Path(out or f"outputs/baselines/{ds.meta['name']}")
     out.mkdir(parents=True, exist_ok=True)
@@ -78,7 +84,16 @@ def run(dataset: str, models=("ha", "sarima", "lightgbm"), out=None, split="test
             with mf.start_run(run_name=f"{name}-{ds.meta['name']}"):
                 mf.log_params({"model": name, "dataset": ds.meta["name"], "split": split})
                 for _, r in g.iterrows():
-                    for k in ("MAE", "RMSE", "MAPE", "F1", "AUROC"):
+                    for k in (
+                        "MAE",
+                        "RMSE",
+                        "MAPE",
+                        "F1",
+                        "AUROC",
+                        "PR_AUC",
+                        "Brier",
+                        "precision_at_10",
+                    ):
                         if pd.notna(r[k]):
                             mf.log_metric(f"{k}_{int(r['horizon_min'])}min", float(r[k]))
     return res
@@ -87,7 +102,7 @@ def run(dataset: str, models=("ha", "sarima", "lightgbm"), out=None, split="test
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True)
-    ap.add_argument("--models", default="ha,sarima,lightgbm")
+    ap.add_argument("--models", default="persistence,ha,sarima,lightgbm")
     ap.add_argument("--out", default=None)
     ap.add_argument("--split", default="test")
     ap.add_argument("--mlflow", action="store_true")

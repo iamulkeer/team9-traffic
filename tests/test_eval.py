@@ -26,7 +26,18 @@ def test_congestion_metrics_perfect_and_unknown():
     lab = np.array([1, 0, -1, 1, 0])
     p = np.array([0.9, 0.1, 0.9, 0.8, 0.2])
     m = congestion_metrics(lab, p)
-    assert m["F1"] == 1.0 and m["AUROC"] == 1.0
+    assert m["F1"] == 1.0 and m["AUROC"] == 1.0 and m["PR_AUC"] == 1.0
+    assert m["Brier"] == pytest.approx((0.1**2 + 0.1**2 + 0.2**2 + 0.2**2) / 4)
+
+
+def test_precision_at_k_and_evaluate_arrays():
+    lab = np.ones((2, 12, 4), dtype=int)
+    lab[:, :, 2:] = 0  # sensors 0,1 congested; 2,3 free
+    p = np.broadcast_to(np.array([0.9, 0.8, 0.2, 0.1]), (2, 12, 4)).copy()
+    yt = np.full((2, 12, 4), 50.0)
+    res = evaluate_arrays(yt, yt, labels=lab, p_congested=p)
+    assert res["PR_AUC"].min() == pytest.approx(1.0)
+    assert res["precision_at_10"].min() == pytest.approx(0.5)
 
 
 def test_horizon_selection():

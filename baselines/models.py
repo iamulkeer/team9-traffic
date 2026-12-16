@@ -17,6 +17,30 @@ from .common import ha_profile, slots
 ALL_STEPS = tuple(range(1, 13))
 
 
+# ------------------------------------------------------------------ Persistence
+class Persistence:
+    """Last observed speed repeated across all horizons (falls back to recent valid / freeflow)."""
+
+    name = "persistence"
+
+    def fit(self, ds: TrafficDataset):
+        self.x = np.asarray(ds.X[..., 0], np.float32)
+        self.freeflow = np.asarray(ds.congestion["freeflow"], np.float32)
+        return self
+
+    def predict(self, origins, steps=ALL_STEPS):
+        t = np.asarray(origins)
+        last = self.x[t - 1].copy()
+        for lag in range(2, 13):
+            miss = last <= 0
+            if not miss.any():
+                break
+            prev = self.x[np.maximum(0, t - lag)]
+            last = np.where(miss & (prev > 0), prev, last)
+        last = np.where(last > 0, last, self.freeflow[None, :])
+        return np.repeat(last[:, None, :], len(steps), axis=1).astype(np.float32)
+
+
 # ------------------------------------------------------------------ HA
 class HistoricalAverage:
     """Mean speed of the same time-of-week slot in TRAIN (ignores recent history)."""
@@ -226,4 +250,9 @@ class LightGBMLags:
         return out
 
 
-MODELS = {"ha": HistoricalAverage, "sarima": SARIMA, "lightgbm": LightGBMLags}
+MODELS = {
+    "persistence": Persistence,
+    "ha": HistoricalAverage,
+    "sarima": SARIMA,
+    "lightgbm": LightGBMLags,
+}

@@ -101,7 +101,14 @@ def speed_to_pcong(y_pred, threshold, freeflow, temperature=0.1):
 
 
 def congestion_metrics(labels, p_congested, threshold=0.5) -> dict:
-    from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score
+    from sklearn.metrics import (
+        average_precision_score,
+        brier_score_loss,
+        f1_score,
+        precision_score,
+        recall_score,
+        roc_auc_score,
+    )
 
     lab = np.asarray(labels).reshape(-1)
     p = np.asarray(p_congested, np.float64).reshape(-1)
@@ -110,20 +117,44 @@ def congestion_metrics(labels, p_congested, threshold=0.5) -> dict:
         return {
             "F1": np.nan,
             "AUROC": np.nan,
+            "PR_AUC": np.nan,
+            "Brier": np.nan,
             "precision": np.nan,
             "recall": np.nan,
             "pos_rate": np.nan,
         }
-    y, p = lab[m].astype(int), p[m]
+    y, p = lab[m].astype(int), np.clip(p[m], 0.0, 1.0)
     yhat = (p >= threshold).astype(int)
-    auroc = roc_auc_score(y, p) if 0 < y.sum() < len(y) else np.nan
+    has_both = 0 < y.sum() < len(y)
+    auroc = roc_auc_score(y, p) if has_both else np.nan
+    pr_auc = average_precision_score(y, p) if has_both else np.nan
     return {
         "F1": float(f1_score(y, yhat, zero_division=0)),
         "AUROC": float(auroc),
+        "PR_AUC": float(pr_auc),
+        "Brier": float(brier_score_loss(y, p)),
         "precision": float(precision_score(y, yhat, zero_division=0)),
         "recall": float(recall_score(y, yhat, zero_division=0)),
         "pos_rate": float(y.mean()),
     }
+
+
+def precision_at_k(labels, p_congested, k: int = 10) -> float:
+    """Mean precision of the top-k highest-risk sensors per forecast origin."""
+    lab = np.asarray(labels)
+    p = np.asarray(p_congested, np.float64)
+    if lab.ndim == 1:
+        lab = lab[None, :]
+        p = p[None, :]
+    scores = []
+    for y_row, p_row in zip(lab, p, strict=True):
+        m = (y_row >= 0) & ~np.isnan(p_row)
+        if not m.any():
+            continue
+        kk = min(k, int(m.sum()))
+        top_idx = np.argsort(-p_row[m], kind="mergesort")[:kk]
+        scores.append(float((y_row[m][top_idx] == 1).mean()))
+    return float(np.mean(scores)) if scores else float("nan")
 
 
 # ---------------------------------------------------------------- end-to-end
@@ -135,8 +166,11 @@ def evaluate_arrays(
         lab = _pick(np.asarray(labels), horizons, np.asarray(labels).shape[1])
         pc = _pick(np.asarray(p_congested), horizons, np.asarray(p_congested).shape[1])
         cm = [congestion_metrics(lab[:, i], pc[:, i]) for i in range(len(horizons))]
-        for k in ("F1", "AUROC"):
+        for k in ("F1", "AUROC", "PR_AUC", "Brier"):
             df[k] = [c[k] for c in cm]
+        df["precision_at_10"] = [
+            precision_at_k(lab[:, i], pc[:, i], k=10) for i in range(len(horizons))
+        ]
     return df
 
 
@@ -186,7 +220,7 @@ def log_to_mlflow(results: pd.DataFrame):
 
     for _, r in results.iterrows():
         h = int(r["horizon_min"])
-        for k in ("MAE", "RMSE", "MAPE", "F1", "AUROC"):
+        for k in ("MAE", "RMSE", "MAPE", "F1", "AUROC", "PR_AUC", "Brier", "precision_at_10"):
             if k in r and pd.notna(r[k]):
                 mlflow.log_metric(f"{k}_{h}min", float(r[k]))
 
