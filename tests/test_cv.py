@@ -278,3 +278,32 @@ def test_sumo_edge_info_and_lane_order(tmp_path):
                       free_flow_kmh=e1["free_flow_kmh"])  # fmt: skip
     assert [r["lane_id"] for r in cfg["rois"]] == ["E1_1", "E1_0"]
     assert cfg["free_flow_kmh"] == pytest.approx(100.0)
+
+
+def test_zenodo_unpack_and_prepare(tmp_path):
+    """Zenodo mirror layout (flat names, YOLO labels, val = official test) -> prepare without XML."""
+    import zipfile
+
+    from cv.detrac import prepare, unpack_zenodo
+
+    img = cv2.imencode(".jpg", np.full((540, 960, 3), 80, np.uint8))[1].tobytes()
+    zp = tmp_path / "UA-DETRAC.zip"
+    with zipfile.ZipFile(zp, "w") as z:
+        for sub, seqs in (("train", ["MVI_00001", "MVI_00002"]), ("val", ["MVI_00009"])):
+            for s in seqs:
+                for k in range(1, 5):
+                    z.writestr(f"UA-DETRAC/images/{sub}/{s}__img{k:05d}.jpg", img)
+                    z.writestr(f"UA-DETRAC/labels/{sub}/{s}__img{k:05d}.txt",
+                               "0 0.5 0.5 0.1 0.1\n1 0.2 0.3 0.2 0.2\n")  # fmt: skip
+    raw = tmp_path / "raw"
+    n = unpack_zenodo(zp, raw)
+    assert n == {"images/train": 8, "labels/train": 8, "images/test": 4, "labels/test": 4}
+    assert (raw / "DETRAC-test-data" / "MVI_00009" / "img00004.jpg").exists()
+    out = tmp_path / "yolo"
+    stats = prepare(raw, out, n_val=1, train_stride=2, eval_stride=1, jobs=1)
+    assert [stats["splits"][s]["sequences"] for s in ("train", "val", "test")] == [1, 1, 1]
+    assert stats["splits"]["test"]["images"] == 4 and stats["splits"]["train"]["images"] == 2
+    assert stats["splits"]["test"]["boxes"] == {"car": 4, "bus": 4}
+    lab = (out / "labels" / "test" / "MVI_00009_img00001.txt").read_text().split("\n")
+    assert lab[0].split() == ["0", "0.500000", "0.500000", "0.100000", "0.100000"]
+    assert not (out / "mot").exists()  # no track ids without the official XML

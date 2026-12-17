@@ -80,8 +80,13 @@ def _subset(rel: Path) -> str | None:
     return None
 
 
+ZENODO_LABELS = "zenodo-labels"  # YOLO txt labels from the Zenodo mirror, see unpack_zenodo
+
+
 def find_sequences(root: Path) -> dict[str, dict]:
-    """{seq: {"img_dir", "xml", "subset": train|test}} for every sequence that has frames + XML."""
+    """{seq: {"img_dir", "xml", "subset": train|test}} for every sequence that has frames and
+    annotations. "xml" is the official XML file or, if there is none, the folder of the Zenodo
+    mirror's YOLO txt labels (no track ids and no ignored regions: detection training only)."""
     xmls = {}
     for p in root.rglob("*.xml"):
         m = SEQ_RE.match(p.stem)
@@ -89,12 +94,67 @@ def find_sequences(root: Path) -> dict[str, dict]:
             xmls[m.group(1)] = p
     seqs = {}
     for d in root.rglob("MVI_*"):
-        if d.is_dir() and SEQ_RE.match(d.name) and d.name in xmls and any(d.glob("img*.jpg")):
-            subset = (
-                _subset(d.relative_to(root)) or _subset(xmls[d.name].relative_to(root)) or "train"
-            )
-            seqs[d.name] = {"img_dir": d, "xml": xmls[d.name], "subset": subset}
+        if not (d.is_dir() and SEQ_RE.match(d.name)) or ZENODO_LABELS in d.parts:
+            continue
+        ann = xmls.get(d.name)
+        if ann is None:
+            yolo = [p for p in root.glob(f"{ZENODO_LABELS}/*/{d.name}") if p.is_dir()]
+            ann = yolo[0] if yolo else None
+        if ann is not None and any(d.glob("img*.jpg")):
+            subset = _subset(d.relative_to(root)) or _subset(ann.relative_to(root)) or "train"
+            seqs[d.name] = {"img_dir": d, "xml": ann, "subset": subset}
     return dict(sorted(seqs.items()))
+
+
+def unpack_zenodo(zip_path: Path, root: Path) -> dict:
+    """Zenodo record 14030107 (UA-DETRAC.zip: images/{train,val}/MVI_x__img00001.jpg + YOLO labels,
+    val = the 40 official test sequences) -> the official layout this module reads:
+    root/DETRAC-{train,test}-data/MVI_x/img00001.jpg and root/zenodo-labels/{train,test}/MVI_x/*.txt.
+    """
+    import zipfile
+
+    n = Counter()
+    pat = re.compile(r"(images|labels)/(train|val)/(MVI_\d+)__(img\d+\.(?:jpg|txt))$")
+    with zipfile.ZipFile(zip_path) as z:
+        for info in z.infolist():
+            m = pat.search(info.filename)
+            if not m:
+                continue
+            kind, sub, seq, fname = m.groups()
+            sub = "train" if sub == "train" else "test"
+            d = (
+                root
+                / (f"DETRAC-{sub}-data" if kind == "images" else f"{ZENODO_LABELS}/{sub}")
+                / seq
+            )
+            dst = d / fname
+            if not dst.exists():
+                d.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes(z.read(info))
+            n[f"{kind}/{sub}"] += 1
+    print(f"[detrac] unpacked {dict(n)} -> {root}")
+    return dict(n)
+
+
+def _read_yolo_dir(lbl_dir: Path, img_dir: Path) -> dict:
+    """Zenodo YOLO labels -> the parse_xml structure (pixel boxes, no ids, no ignored regions)."""
+    W, H = 960, 540
+    first = next(iter(sorted(img_dir.glob("img*.jpg"))), None)
+    if first is not None:
+        H, W = cv2.imread(str(first)).shape[:2]
+    frames = {}
+    for img in sorted(img_dir.glob("img*.jpg")):
+        num = int(img.stem[3:])
+        objs = []
+        lf = lbl_dir / f"{img.stem}.txt"
+        if lf.exists():
+            for line in lf.read_text().split("\n"):
+                p = line.split()
+                if len(p) == 5 and int(p[0]) < len(CLASSES):
+                    c, cx, cy, w, h = int(p[0]), *map(float, p[1:])
+                    objs.append((-1, (cx - w / 2) * W, (cy - h / 2) * H, w * W, h * H, CLASSES[c]))
+        frames[num] = objs
+    return {"frames": frames, "ignore": [], "attrs": {"labels": "zenodo-yolo"}}
 
 
 def split_sequences(seqs: dict, n_val: int) -> dict[str, str]:
@@ -111,7 +171,8 @@ def split_sequences(seqs: dict, n_val: int) -> dict[str, str]:
 def _convert_one(args) -> dict:
     seq, img_dir, xml, split, stride, out = args
     img_dir, out = Path(img_dir), Path(out)
-    ann = parse_xml(Path(xml))
+    yolo = Path(xml).is_dir()
+    ann = _read_yolo_dir(Path(xml), img_dir) if yolo else parse_xml(Path(xml))
     (out / "images" / split).mkdir(parents=True, exist_ok=True)
     (out / "labels" / split).mkdir(parents=True, exist_ok=True)
     n_img, cls_count = 0, Counter()
@@ -142,7 +203,7 @@ def _convert_one(args) -> dict:
         )
         n_img += 1
 
-    if split in ("val", "test"):  # MOT ground truth on ALL frames, for cv.eval_tracking
+    if split in ("val", "test") and not yolo:  # MOT ground truth (needs track ids from the XML)
         mot = out / "mot" / split
         mot.mkdir(parents=True, exist_ok=True)
         rows = [f"{num},{tid},{x:.2f},{y:.2f},{w:.2f},{h:.2f},1,{CLS_ID[c]},1"
@@ -246,6 +307,9 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     sub = ap.add_subparsers(dest="cmd", required=True)
+    zp = sub.add_parser("unpack-zenodo", help="Zenodo UA-DETRAC.zip -> official folder layout")
+    zp.add_argument("--zip", required=True, type=Path)
+    zp.add_argument("--root", required=True, type=Path)
     p = sub.add_parser("prepare", help="UA-DETRAC -> YOLO dataset + MOT ground truth")
     p.add_argument("--root", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
@@ -260,7 +324,9 @@ def main():
     v.add_argument("--fps", type=float, default=25.0)
     v.add_argument("--max-frames", type=int, default=None)
     a = ap.parse_args()
-    if a.cmd == "prepare":
+    if a.cmd == "unpack-zenodo":
+        unpack_zenodo(a.zip, a.root)
+    elif a.cmd == "prepare":
         prepare(a.root, a.out, a.val_seqs, a.train_stride, a.eval_stride, a.jobs, a.limit)
     else:
         seq_to_video(a.seq_dir, a.out, a.fps, a.max_frames)

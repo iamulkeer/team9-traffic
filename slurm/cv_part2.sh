@@ -1,4 +1,4 @@
-#!/bin/bash
+i c#!/bin/bash
 # Part 2 (computer vision) on the GPU server, one step at a time. Run from the repo root in the
 # JupyterLab terminal with the team venv active:
 #
