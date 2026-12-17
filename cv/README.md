@@ -24,7 +24,7 @@ E2 detectors (`baku_sim/network.py`, `convert.py`), so CV can overwrite those ch
 | column | definition |
 |---|---|
 | `count_<class>`, `count_total` | vehicles that **entered** the lane ROI in the window (seen ≥ 3 frames in it). `all` counts each track once, even after a lane change. Flow veh/h = count × 60 |
-| `speed_kmh` | vehicle-time weighted mean speed inside the ROI (road-plane displacement over 1 s, median-smoothed). **Empty road → `free_flow_kmh`** (default 50 = Baku-Sim speed limit), never NaN |
+| `speed_kmh` | vehicle-time weighted mean speed inside the ROI (road-plane displacement over 1 s, median-smoothed). **Empty road → `free_flow_kmh`** (the lane speed limit, as Baku-Sim reports it; filled from the SUMO net by `calibrate --net`, default 50), never NaN |
 | `density_veh_km` | mean vehicles in the ROI / ROI length, per lane; `all` = mean over lanes |
 | `occupancy` | **percent 0–100** of ROI length covered by vehicles (class length priors), E2-style; `all` = mean over lanes |
 | `n_tracks` | distinct tracks inside the ROI in the window |
@@ -107,11 +107,18 @@ Rerun with `--mot .../mot/test` once for the final report numbers.
 ```bash
 python -m cv.calibrate snapshot --video data/videos/cam01.mp4 --out cam01_grid.png  # read 4 corners
 python -m cv.calibrate make --video data/videos/cam01.mp4 --camera-id cam01 --edge-id <SUMO edge> \
-    --pixels "x,y;x,y;x,y;x,y" --lanes 2 --length-m 60 --start-time "2026-03-02 07:00" \
+    --pixels "x,y;x,y;x,y;x,y" --length-m 60 --net sim/baku.net.xml --facing toward \
+    --start-time "2026-03-02 07:00" \
     --out configs/cameras/cam01.yaml        # open configs/cameras/cam01.png: ROIs must sit on the lanes
 srun --gres=gpu:2g.20gb:1 --time=00:20:00 python -m cv.infer --video data/videos/cam01.mp4 \
     --camera-config configs/cameras/cam01.yaml --out $TEAM/outputs/cv --tracker bytetrack
 ```
+`--net` reads the lane count, the SUMO lane ids (`--facing toward` = camera sees headlights, `away` =
+rear lights; SUMO lane `_0` is the rightmost driving lane) and the speed limit from the network, and warns
+if the edge is not a Baku-Sim sensor. The edge must be one of the 22 sensor edges, the incoming edges of the
+8 traffic lights, for example `1415063191#1` (28 May küçəsi, 4 lanes, 100 km/h) or `179233991#1`
+(Azadlıq prospekti, 3 lanes). Baku-Sim's E2 detector covers the last ≤150 m before the stop line, so
+put the ROI near the stop line too.
 No Baku footage yet? Use a UA-DETRAC test sequence:
 `python -m cv.detrac video --seq-dir <.../MVI_40701> --out data/videos/cam01.mp4`.
 `infer_video` uses, in order: `--weights`, `weights:` in the camera config, `$TEAM9_CV_WEIGHTS`,

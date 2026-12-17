@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 import yaml
 
-from cv.calibrate import make_config
+from cv.calibrate import lane_ids_left_to_right, make_config, sumo_edge_info
 from cv.counting import OBS_COLUMNS, TrafficCounter
 from cv.geometry import LaneROIs, homography_from_points, to_metres
 from cv.mot_metrics import combine, evaluate_sequence
@@ -243,3 +243,38 @@ def test_detrac_prepare(tmp_path):
     assert meta["ignore"] == [[0.0, 0.0, 50.0, 40.0]] and meta["n_frames"] == 6
     gt = np.loadtxt(next((out / "mot" / "val").glob("*.txt")), delimiter=",")
     assert gt.shape == (12, 9)
+
+
+SUMO_NET = """<net>
+  <edge id=":j_0" function="internal"><lane id=":j_0_0" index="0" speed="5" length="3"/></edge>
+  <edge id="E1" from="a" to="j" name="28 May">
+    <lane id="E1_0" index="0" disallow="pedestrian tram" speed="27.78" length="111.35"/>
+    <lane id="E1_1" index="1" disallow="tram" speed="27.78" length="111.35"/>
+    <lane id="E1_2" index="2" allow="bicycle" speed="5.00" length="111.35"/>
+  </edge>
+  <edge id="E2" from="j" to="b"><lane id="E2_0" index="0" speed="13.89" length="223.9"/></edge>
+  <connection from="E1" to="E2" fromLane="0" toLane="0" tl="j" linkIndex="0"/>
+  <connection from="E2" to="E1" fromLane="0" toLane="0"/>
+</net>
+"""
+
+
+def test_sumo_edge_info_and_lane_order(tmp_path):
+    net = tmp_path / "baku.net.xml"
+    net.write_text(SUMO_NET, encoding="utf-8")
+    e1 = sumo_edge_info(str(net), "E1")
+    assert e1["lane_ids"] == ["E1_0", "E1_1"]  # bicycle-only lane dropped
+    assert e1["free_flow_kmh"] == pytest.approx(100.0)
+    assert e1["is_sensor"] and e1["det_length_m"] == pytest.approx(110.35)
+    e2 = sumo_edge_info(str(net), "E2")
+    assert not e2["is_sensor"] and e2["det_length_m"] == 150.0
+    with pytest.raises(KeyError):
+        sumo_edge_info(str(net), "nope")
+    # headlights: rightmost lane (_0) is image-left; rear lights: image-right
+    assert lane_ids_left_to_right(e1["lane_ids"], "toward") == ["E1_0", "E1_1"]
+    assert lane_ids_left_to_right(e1["lane_ids"], "away") == ["E1_1", "E1_0"]
+    px = [[100, 400], [500, 400], [380, 100], [220, 100]]
+    cfg = make_config("cam", "E1", px, 2, 60, (640, 480), lane_ids=["E1_1", "E1_0"],
+                      free_flow_kmh=e1["free_flow_kmh"])  # fmt: skip
+    assert [r["lane_id"] for r in cfg["rois"]] == ["E1_1", "E1_0"]
+    assert cfg["free_flow_kmh"] == pytest.approx(100.0)

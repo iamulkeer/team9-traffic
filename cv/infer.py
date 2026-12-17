@@ -43,7 +43,7 @@ TrackFn = Callable[[np.ndarray], tuple[np.ndarray, list, list, np.ndarray]]
 def load_cam_cfg(cam_cfg: dict | str | os.PathLike) -> dict:
     if isinstance(cam_cfg, dict):
         return dict(cam_cfg)
-    return yaml.safe_load(Path(cam_cfg).read_text())
+    return yaml.safe_load(Path(cam_cfg).read_text(encoding="utf-8"))
 
 
 def team_root() -> Path:
@@ -226,7 +226,9 @@ def infer_video(path: str, cam_cfg: dict | str, out_dir: str = "outputs/cv", *, 
     obs.to_parquet(out / "cv_obs.parquet", index=False)
     counter.tracks_frame().to_parquet(out / "tracks.parquet", index=False)
     cfg_out = {**cfg, "fps": fps, "image_size": [w, h], "video": str(path)}
-    (out / "camera_config.yaml").write_text(yaml.safe_dump(cfg_out, sort_keys=False))
+    (out / "camera_config.yaml").write_text(
+        yaml.safe_dump(cfg_out, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
     allw = obs[obs["lane_id"] == "all"]
     summary = {
         "camera_id": cid, "video": str(path), "frames": n, "fps": fps, "proc_fps": round(n / dt, 2),
