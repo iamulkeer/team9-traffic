@@ -32,7 +32,37 @@ The test set has different sites, night and rain scenes, and the rare "others" c
 
 ## Detector: YOLO26s
 
-Training is running on the server (job 233). Its results will be added here.
+YOLO26s uses the same recipe as YOLO26n except batch 16. Training stopped early after 28 epochs; the best epoch was 18. It took 1.87 h on the `2g.20gb` slice and used about 11 GB of GPU memory. It has 9.5 M parameters and 20.8 GFLOPs, against 2.4 M and 5.4 GFLOPs for YOLO26n.
+
+| split | mAP50 | mAP50-95 | precision | recall |
+|---|---|---|---|---|
+| val | **0.805** | **0.625** | 0.875 | 0.741 |
+| test | **0.624** | **0.456** | 0.666 | 0.622 |
+
+## YOLO26n vs YOLO26s
+
+| | params | val mAP50-95 | test mAP50 | test mAP50-95 | CPU ms/img (8 cores) | training time |
+|---|---|---|---|---|---|---|
+| YOLO26n | 2.4 M | 0.602 | 0.533 | 0.379 | ~50 | 0.80 h |
+| YOLO26s | 9.5 M | 0.625 | **0.624** | **0.456** | ~145 | 1.87 h |
+
+YOLO26s gains about 9 points of mAP50 on the official test set, which has unseen sites, night and rain, but it is about 3× slower on the CPU. Both models run far faster than real time on the GPU slice; tracking runs at 63–69 fps (table below).
+
+## Tracking: ByteTrack vs BoT-SORT (UA-DETRAC val, 10 sequences, 1,225 ground-truth vehicles)
+
+| detector | tracker | MOTA | IDF1 | MOTP | ID switches | FP | FN | recall | precision | fps |
+|---|---|---|---|---|---|---|---|---|---|---|
+| YOLO26n | ByteTrack | 65.0 | 82.5 | 85.1 | 255 | 26,214 | 15,037 | 87.3 | 79.8 | 64.2 |
+| YOLO26n | BoT-SORT | 72.9 | 86.3 | 87.4 | 245 | 22,836 | 9,076 | 92.4 | 82.8 | 64.2 |
+| YOLO26s | ByteTrack | 66.9 | 83.3 | 85.3 | 163 | 22,754 | 16,399 | 86.2 | 81.8 | 68.6 |
+| **YOLO26s** | **BoT-SORT** | **75.9** | **87.8** | **87.7** | **120** | 18,359 | 10,182 | 91.4 | **85.5** | 63.0 |
+
+**Best: YOLO26s + BoT-SORT.** It has the highest MOTA and IDF1 and half the ID switches of YOLO26n + ByteTrack. BoT-SORT beats ByteTrack with both detectors, by about 8–9 MOTA points: its camera-motion compensation and re-matching keep vehicles in the queue on one id. The fps above is measured on the `2g.20gb` slice, so the choice does not cost real-time speed there.
+
+The demo `cv_obs.parquet` above was made with YOLO26n + ByteTrack, the first pair that finished. For the final system, use **YOLO26s + BoT-SORT**:
+`python -m cv.infer ... --weights $TEAM/checkpoints/cv_yolo26s/best.pt --tracker botsort`.
+
+The MOT ground truth is the official UA-DETRAC XML tracks. Ignored regions are removed before matching, and matching uses IoU ≥ 0.5 (`cv/mot_metrics.py`).
 
 ## Tracking and traffic measurements: `cv_obs.parquet`
 
