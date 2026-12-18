@@ -1,0 +1,21 @@
+<additional>
+    <laneAreaDetector id="E2_B1_A1B1" lane="A1B1_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_B1_B0B1" lane="B0B1_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_B1_B2B1" lane="B2B1_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_B1_C1B1" lane="C1B1_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+
+    <laneAreaDetector id="E2_B2_A2B2" lane="A2B2_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_B2_B1B2" lane="B1B2_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_B2_B3B2" lane="B3B2_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_B2_C2B2" lane="C2B2_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+
+    <laneAreaDetector id="E2_C1_B1C1" lane="B1C1_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_C1_C0C1" lane="C0C1_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_C1_C2C1" lane="C2C1_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_C1_D1C1" lane="D1C1_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+
+    <laneAreaDetector id="E2_C2_B2C2" lane="B2C2_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_C2_C1C2" lane="C1C2_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_C2_C3C2" lane="C3C2_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+    <laneAreaDetector id="E2_C2_D2C2" lane="D2C2_0" pos="160" length="100" freq="60" file="e2_output.xml"/>
+</additional>

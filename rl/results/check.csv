@@ -1,0 +1,2 @@
+scenario,controller,seed,avg_wait_s,avg_queue_veh,avg_travel_time_s,throughput_veh,episode_sim_s
+normal,fixed_webster,45,13.64,4.36,147.07,1136,3600

@@ -1,0 +1,74 @@
+<additional>
+    <tlLogic id="A1" type="static" programID="webster" offset="0">
+        <phase duration="11" state="GggrrrGGg"/>
+        <phase duration="3" state="yyyrrrGyy"/>
+        <phase duration="9" state="rrrGGgGrr"/>
+        <phase duration="3" state="rrryyyGrr"/>
+    </tlLogic>
+    <tlLogic id="A2" type="static" programID="webster" offset="0">
+        <phase duration="7" state="GggrrrGGg"/>
+        <phase duration="3" state="yyyrrrGyy"/>
+        <phase duration="11" state="rrrGGgGrr"/>
+        <phase duration="3" state="rrryyyGrr"/>
+    </tlLogic>
+    <tlLogic id="B0" type="static" programID="webster" offset="0">
+        <phase duration="7" state="rrrGGgGgg"/>
+        <phase duration="3" state="rrrGyyyyy"/>
+        <phase duration="13" state="GGgGrrrrr"/>
+        <phase duration="3" state="yyyGrrrrr"/>
+    </tlLogic>
+    <tlLogic id="B1" type="static" programID="webster" offset="0">
+        <phase duration="12" state="GGggrrrrGGggrrrr"/>
+        <phase duration="3" state="yyyyrrrryyyyrrrr"/>
+        <phase duration="9" state="rrrrGGggrrrrGGgg"/>
+        <phase duration="3" state="rrrryyyyrrrryyyy"/>
+    </tlLogic>
+    <tlLogic id="B2" type="static" programID="webster" offset="0">
+        <phase duration="11" state="GGggrrrrGGggrrrr"/>
+        <phase duration="3" state="yyyyrrrryyyyrrrr"/>
+        <phase duration="10" state="rrrrGGggrrrrGGgg"/>
+        <phase duration="3" state="rrrryyyyrrrryyyy"/>
+    </tlLogic>
+    <tlLogic id="B3" type="static" programID="webster" offset="0">
+        <phase duration="7" state="GggrrrGGg"/>
+        <phase duration="3" state="yyyrrrGyy"/>
+        <phase duration="12" state="rrrGGgGrr"/>
+        <phase duration="3" state="rrryyyGrr"/>
+    </tlLogic>
+    <tlLogic id="C0" type="static" programID="webster" offset="0">
+        <phase duration="10" state="rrrGGgGgg"/>
+        <phase duration="3" state="rrrGyyyyy"/>
+        <phase duration="8" state="GGgGrrrrr"/>
+        <phase duration="3" state="yyyGrrrrr"/>
+    </tlLogic>
+    <tlLogic id="C1" type="static" programID="webster" offset="0">
+        <phase duration="8" state="GGggrrrrGGggrrrr"/>
+        <phase duration="3" state="yyyyrrrryyyyrrrr"/>
+        <phase duration="10" state="rrrrGGggrrrrGGgg"/>
+        <phase duration="3" state="rrrryyyyrrrryyyy"/>
+    </tlLogic>
+    <tlLogic id="C2" type="static" programID="webster" offset="0">
+        <phase duration="8" state="GGggrrrrGGggrrrr"/>
+        <phase duration="3" state="yyyyrrrryyyyrrrr"/>
+        <phase duration="11" state="rrrrGGggrrrrGGgg"/>
+        <phase duration="3" state="rrrryyyyrrrryyyy"/>
+    </tlLogic>
+    <tlLogic id="C3" type="static" programID="webster" offset="0">
+        <phase duration="9" state="GggrrrGGg"/>
+        <phase duration="3" state="yyyrrrGyy"/>
+        <phase duration="9" state="rrrGGgGrr"/>
+        <phase duration="3" state="rrryyyGrr"/>
+    </tlLogic>
+    <tlLogic id="D1" type="static" programID="webster" offset="0">
+        <phase duration="7" state="GGgGggrrr"/>
+        <phase duration="3" state="Gyyyyyrrr"/>
+        <phase duration="11" state="GrrrrrGGg"/>
+        <phase duration="3" state="Grrrrryyy"/>
+    </tlLogic>
+    <tlLogic id="D2" type="static" programID="webster" offset="0">
+        <phase duration="7" state="GGgGggrrr"/>
+        <phase duration="3" state="Gyyyyyrrr"/>
+        <phase duration="12" state="GrrrrrGGg"/>
+        <phase duration="3" state="Grrrrryyy"/>
+    </tlLogic>
+</additional>
