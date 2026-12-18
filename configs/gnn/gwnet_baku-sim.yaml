@@ -1,0 +1,23 @@
+# Baku-Sim (Part 1, SUMO on the Part 5 network): 20 sensors, 60 days, speed in km/h.
+# Same settings as METR-LA; flow/occupancy are not used (same inputs as the LA/Bay models).
+dataset: baku-sim
+features: [speed, tod]   # model inputs (names from meta.json); speed is scaled with scaler.json
+model: gwnet
+model_args:            # reference defaults (nnzhan/Graph-WaveNet)
+  residual_channels: 32
+  dilation_channels: 32
+  skip_channels: 256
+  end_channels: 512
+  blocks: 4
+  layers: 2
+  adaptive_dim: 10
+  dropout: 0.3
+train:
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  max_epochs: 100
+  patience: 15
+  clip: 5
+  amp: false
+  seed: 42

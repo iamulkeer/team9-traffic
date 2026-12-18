@@ -1,7 +1,7 @@
 # Part 4: Graph neural networks for road congestion
 
-**Status:** METR-LA and PEMS-BAY complete (both models trained, evaluated with the shared `eval`, exported).
-Baku-Sim is not trained yet (no data). Tables: `outputs/gnn/<dataset>/results_table.md` and `congestion_table.md`.
+**Status:** METR-LA, PEMS-BAY and Baku-Sim complete (both models trained, evaluated with the shared `eval`,
+exported). Tables: `outputs/gnn/<dataset>/results_table.md` and `congestion_table.md`.
 
 ## 1. Goal
 
@@ -17,6 +17,9 @@ upstream neighbours minutes later.
 - **PEMS-BAY**: 325 sensors in the San Francisco Bay Area, 5-minute speed, January–June 2017 (52,128 time
   steps, 0.03% missing). Road graph with 2,369 links. Built with the team ETL; its distance file has no header
   row, so we added one to a local copy of the input file (the ETL code is unchanged).
+- **Baku-Sim** (Part 1, simulated with SUMO on the Part 5 Baku network): 20 detectors at signalised junctions,
+  5-minute speed / flow / occupancy, 60 days (2 March – 30 April 2026, 17,280 steps), speed in km/h, no missing
+  values. Congestion also needs occupancy ≥ 5% (`congestion.json`). Same split rule; the test set is only 12 days.
 - **Road graph**: weighted adjacency from road-network distance between sensors,
   `A_ij = exp(-(d_ij / σ)^2)`, set to 0 below 0.1 (the standard DCRNN construction). We rebuilt it from the
   raw distances and it matches the published matrix exactly. The graph is directed (traffic flows one way),
@@ -274,6 +277,35 @@ METR-LA). The stacked variant combines the GNN forecast with the inputs LightGBM
 - Status: **exported since Dec 18** (`forecast.parquet`, top-k, risk maps and the live `gnn.predict` give the
   same probabilities). `GNN_PROBA=calibrated` switches back to the forecast-only probability.
 
+### 5.6 Baku-Sim (simulated Baku network)
+
+Same settings as METR-LA (speed + time of day as inputs; flow and occupancy are not used), trained on the laptop
+(about 10 s per epoch). Speed in km/h. `outputs/gnn/baku-sim/` and `outputs/gnn_stgcn/baku-sim/`.
+
+| Model | MAE 15 / 30 / 45 / 60 min | PR-AUC 15 / 60 min | F1 15 / 60 min | P@10 15 / 60 min |
+| --- | --- | --- | --- | --- |
+| **Graph WaveNet + stack (exported)** | 9.75 / 9.81 / 9.83 / 9.92 | **0.711 / 0.692** | **0.578 / 0.559** | **0.214 / 0.212** |
+| **STGCN + stack (exported)** | **9.64 / 9.73 / 9.82 / 9.92** | 0.709 / 0.691 | 0.574 / 0.556 | 0.213 / 0.212 |
+| LightGBM (team baseline) | 11.13 / 11.17 / 11.08 / 11.22 | 0.692 / 0.677 | 0.558 / 0.541 | 0.206 / 0.206 |
+| SARIMA (team baseline) | 11.65 / 11.70 / 11.72 / 11.75 | 0.368 / 0.337 | 0.405 / 0.393 | 0.166 / 0.166 |
+| Historical average (team baseline) | 11.97 / 11.97 / 11.97 / 11.96 | 0.283 / 0.283 | 0.359 / 0.359 | 0.165 / 0.165 |
+| Persistence (team baseline) | 13.19 / 13.45 / 13.55 / 13.72 | 0.528 / 0.476 | 0.402 / 0.382 | 0.166 / 0.163 |
+
+- **The data are much noisier than the real freeways.** The 5-minute speed of a junction approach depends on
+  the signal phase and on the few cars that happen to pass: the correlation of speed with the value 5 minutes
+  earlier is about 0.55 (METR-LA: above 0.9). Errors are therefore high for every model and almost flat across
+  horizons; persistence is the worst model even at 15 minutes.
+- **Both GNNs have the lowest error at every horizon**, about 1.3–1.5 km/h (12%) below LightGBM. The day-block
+  bootstrap interval excludes 0 at every horizon for both models (`outputs/gnn/baku-sim/analysis/`).
+- **Congestion: the stack is essential here.** The forecast-only probability is far below LightGBM (PR-AUC 0.53
+  vs 0.68 at 60 min) because a smoothed speed forecast cannot see the occupancy part of the label. With the
+  stack both GNNs beat every baseline on PR-AUC, AUROC, F1, P@10 and Brier at every horizon. The PR-AUC gain over
+  LightGBM is +0.015 to +0.019; its interval excludes 0 at 15–45 min, not at 60 min (only 12 test days).
+- Risk map (`figures/gwnet/risk_map.html`, busiest weekday 17:00 of the test period, 2026-04-29, 30 min ahead):
+  10 of the top 10 roads became congested, for both models. A single example, not evidence.
+- The learned adjacency says little here: all 20 detectors lie within 0.7 km of each other and the road graph already
+  links a third of all pairs.
+
 ## 6. Limitations
 
 - One training run per model (single seed). The bootstrap intervals (§5.5) cover the test-data uncertainty,
@@ -283,5 +315,5 @@ METR-LA). The stacked variant combines the GNN forecast with the inputs LightGBM
 - METR-LA and PEMS-BAY are US freeways (2012, 2017); the models do not transfer to Baku without data from there.
 - The congestion threshold is a modelling choice, not an official definition.
 - Missing data is only masked, not imputed; on METR-LA about 6% of time steps have all sensors missing.
-- Baku-Sim not trained (no simulation data yet). `gnn.predict` raises `NotImplementedError` there, so the demo
-  falls back to the baselines.
+- Baku-Sim is simulated, small (20 sensors, 12 test days) and noisy (§5.6): its numbers show the pipeline works on
+  the Baku network, not how well the models would do on real Baku traffic.

@@ -171,7 +171,9 @@ def _ci(v, lo, hi, nd=3) -> str:
     return f"{v:.{nd}f} [{lo:.{nd}f}, {hi:.{nd}f}]"
 
 
-def summary_md(dataset: str, ci: pd.DataFrame, reg: pd.DataFrame, n_boot: int) -> str:
+def summary_md(
+    dataset: str, ci: pd.DataFrame, reg: pd.DataFrame, n_boot: int, unit: str = "mph"
+) -> str:
     lines = [f"## Robustness analysis, {dataset} test split", "",
              f"95% intervals: day-block bootstrap, {n_boot} draws (whole test days resampled).", "",
              "### Gap to LightGBM (negative MAE gap / positive PR-AUC gap = better than LightGBM)",
@@ -183,7 +185,7 @@ def summary_md(dataset: str, ci: pd.DataFrame, reg: pd.DataFrame, n_boot: int) -
         lines.append(f"| {r['model']} | {r['horizon_min']} min | "
                      f"{_ci(r['dMAE_vs_lgbm'], r['dMAE_lo'], r['dMAE_hi'])} | "
                      f"{_ci(r['dPR_AUC_vs_lgbm'], r['dPR_AUC_lo'], r['dPR_AUC_hi'])} |")  # fmt: skip
-    lines += ["", "### MAE by regime at the target time (mph)", "",
+    lines += ["", f"### MAE by regime at the target time ({unit})", "",
               "| Model | Horizon | free-flow | congested | onset | recovery | onset PR-AUC |",
               "| --- | --- | --- | --- | --- | --- | --- |"]  # fmt: skip
     for _, r in reg.iterrows():
@@ -208,7 +210,9 @@ def main(dataset: str, n_boot: int = 1000) -> Path:
     ci.to_csv(out / "metrics_ci.csv", index=False)
     reg = regimes(models, y_true, labels, now)
     reg.to_csv(out / "regimes.csv", index=False)
-    (out / "summary.md").write_text(summary_md(dataset, ci, reg, n_boot))
+    (out / "summary.md").write_text(
+        summary_md(dataset, ci, reg, n_boot, ds.meta.get("speed_unit", "mph"))
+    )
     print((out / "summary.md").read_text())
     return out
 
