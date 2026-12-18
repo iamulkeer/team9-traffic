@@ -68,6 +68,10 @@ def stage_cv(cfg, out: Path, man: dict):
         except (NotImplementedError, ImportError, FileNotFoundError) as e:
             log("cv", f"{cam_cfg['camera_id']}: Part 2 not ready ({e.__class__.__name__}) -> mock")
             obs, video, source = Path(cam["mock_obs"]), Path(cam["mock_video"]), "mock"
+        if not obs.exists():
+            fallback_obs = Path("data/mock/cv_obs.parquet")
+            log("cv", f"{cam_cfg['camera_id']}: {obs} not found -> {fallback_obs}")
+            obs = fallback_obs
         cid = cam_cfg["camera_id"]
         df = pd.read_parquet(obs)
         df.to_parquet(out / f"cv_obs_{cid}.parquet", index=False)
