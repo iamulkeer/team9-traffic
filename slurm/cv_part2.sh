@@ -21,6 +21,8 @@ RAW=$TEAM/data/raw/ua-detrac
 YOLO=$TEAM/data/detrac_yolo
 CKPT=$TEAM/checkpoints
 OUT=$TEAM/outputs/cv
+export TEAM9_DATA=${TEAM9_DATA:-$TEAM/data}   # configs read ${TEAM9_DATA}; sbatch --wrap jobs inherit it
+export MLFLOW_TRACKING_URI=${MLFLOW_TRACKING_URI:-file:$TEAM/mlruns}
 mkdir -p logs
 
 # Official UA-DETRAC Google Drive (sites.google.com/view/daweidu/projects/ua-detrac)
