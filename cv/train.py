@@ -79,16 +79,19 @@ def log_eval_to_mlflow(run_name: str, params: dict, metrics: dict):
         return
     flat = {}
     for sp, m in metrics.items():
-        if not isinstance(m, dict):
+        if not isinstance(m, dict) or "mAP50" not in m:  # skip "train" (the settings dict)
             continue
         for k in ("mAP50", "mAP50_95", "precision", "recall"):
             flat[f"{sp}_{k}"] = m[k]
         for c, v in m["per_class_mAP50_95"].items():
             flat[f"{sp}_mAP50_95_{c}"] = v
-    with start_run("part2-cv", run_name=f"{run_name}-eval", params=params):
-        import mlflow
+    try:  # MLflow is a nice-to-have: never lose a finished training run over it
+        with start_run("part2-cv", run_name=f"{run_name}-eval", params=params):
+            import mlflow
 
-        mlflow.log_metrics(flat)
+            mlflow.log_metrics(flat)
+    except Exception as e:  # noqa: BLE001
+        print(f"[cv.train] MLflow logging skipped: {e!r}")
 
 
 def main(argv=None):
@@ -107,6 +110,11 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--device", default=None)
     ap.add_argument("--no-eval", action="store_true", help="skip the final val/test evaluation")
+    ap.add_argument(
+        "--eval-only",
+        action="store_true",
+        help="evaluate <ckpt>/best.pt of a finished run and write metrics.json + done.json",
+    )
     a = ap.parse_args(argv)
 
     cfg = load_config(a.config)
@@ -124,6 +132,8 @@ def main(argv=None):
         )
 
     done = ckpt / "done.json"
+    if a.eval_only:
+        return finish(ckpt, run_name, a.model or cfg.get("model"), data, train_kw, None, a.device)
     if done.exists():
         print(f"[cv.train] {done} exists: training already finished.")
         if a.resume:
@@ -157,24 +167,36 @@ def main(argv=None):
         model.train(data=data, project=str(ckpt), name="ultra", exist_ok=True, **train_kw)
     train_h = (time.time() - t0) / 3600
 
+    if a.no_eval:
+        train_kw = {**train_kw, "_no_eval": True}
+    return finish(ckpt, run_name, a.model or cfg.get("model"), data, train_kw, train_h, None)
+
+
+def finish(ckpt: Path, run_name, model_name, data, train_kw, train_h, device):
+    """Copy best/last next to the run, evaluate on val + test, write metrics.json and done.json."""
+    no_eval = train_kw.pop("_no_eval", False)
     best = ckpt / "ultra" / "weights" / "best.pt"
+    last = ckpt / "ultra" / "weights" / "last.pt"
     if not best.exists():
         best = last
+    if not best.exists():
+        sys.exit(f"no weights in {ckpt / 'ultra' / 'weights'}")
     shutil.copy2(best, ckpt / "best.pt")
     if last.exists():
         shutil.copy2(last, ckpt / "last.pt")
-    metrics = {"run_name": run_name, "model": a.model or cfg.get("model"), "data": data,
-               "train_hours_this_job": round(train_h, 3), "train": train_kw}  # fmt: skip
-    if not a.no_eval:
-        metrics.update(
-            evaluate(
-                ckpt / "best.pt", data, imgsz=train_kw.get("imgsz"), device=train_kw.get("device")
-            )
-        )
-        log_eval_to_mlflow(run_name, {"model": metrics["model"], "imgsz": train_kw.get("imgsz"),
-                                      "epochs": train_kw.get("epochs")}, metrics)  # fmt: skip
+    metrics = {"run_name": run_name, "model": model_name, "data": data, "train": train_kw}
+    if train_h is not None:
+        metrics["train_hours_this_job"] = round(train_h, 3)
+    if not no_eval:
+        dev = device if device is not None else train_kw.get("device")
+        metrics.update(evaluate(ckpt / "best.pt", data, imgsz=train_kw.get("imgsz"), device=dev))
     (ckpt / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    done.write_text(json.dumps({"finished": time.ctime(), "best": str(ckpt / "best.pt")}))
+    if not no_eval:
+        log_eval_to_mlflow(run_name, {"model": model_name, "imgsz": train_kw.get("imgsz"),
+                                      "epochs": train_kw.get("epochs")}, metrics)  # fmt: skip
+    (ckpt / "done.json").write_text(
+        json.dumps({"finished": time.ctime(), "best": str(ckpt / "best.pt")})
+    )
     print(f"[cv.train] done -> {ckpt / 'best.pt'}, {ckpt / 'metrics.json'}")
     return 0
 
