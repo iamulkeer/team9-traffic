@@ -159,9 +159,14 @@ def stage_forecast(cfg, out: Path, man: dict, ds, origin, x_hist):
     frames = []
     for model, path in (cfg.get("forecast_files") or {}).items():
         p = Path(str(path).format(dataset=name))
+        if not p.exists() and str(p).startswith("/data/teams/team9/"):
+            local_p = Path(str(p).removeprefix("/data/teams/team9/"))
+            if local_p.exists():
+                p = local_p
         if p.exists():
             f = pd.read_parquet(p)
             frames.append(f[f["dataset"] == name])
+            used.append(model)
             log("forecast", f"{model}: loaded {p}")
     if not frames:
         from baselines.models import MODELS
@@ -190,6 +195,17 @@ def stage_forecast(cfg, out: Path, man: dict, ds, origin, x_hist):
         used.append("baselines")
     fc = pd.concat(frames, ignore_index=True)
     fc.to_parquet(out / "forecast.parquet", index=False)
+    if not live:  # reuse real test-split forecast at the demo issue time when torch isn't installed
+        issue_ts = pd.Timestamp(issue[0])
+        sl = fc[pd.to_datetime(fc["issue_time"]) == issue_ts].copy()
+        if sl.empty:
+            nearest = pd.to_datetime(fc["issue_time"]).iloc[
+                (pd.to_datetime(fc["issue_time"]) - issue_ts).abs().argsort().iloc[0]
+            ]
+            sl = fc[pd.to_datetime(fc["issue_time"]) == nearest].copy()
+        sl["split"] = "live"
+        live.append(sl)
+        log("forecast", f"live slice from loaded forecasts ({len(sl)} rows)")
     lv = pd.concat(live, ignore_index=True)
     lv.to_parquet(out / "live_forecast.parquet", index=False)
     man["forecast"] = {"sources": used, "models": sorted(fc["model"].unique().tolist()),
