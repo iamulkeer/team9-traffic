@@ -1,0 +1,12 @@
+{
+  "camera_id": "cam01",
+  "video": "data/videos/cam01.mp4",
+  "frames": 1130,
+  "fps": 25.0,
+  "proc_fps": 11.75,
+  "weights": "/data/teams/team9/checkpoints/cv_yolo26n/best.pt",
+  "tracker": "bytetrack",
+  "windows": 1,
+  "vehicles": 48,
+  "mean_speed_kmh": 13.91
+}
