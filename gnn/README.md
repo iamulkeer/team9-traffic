@@ -17,6 +17,10 @@ Everything follows [contracts v1](../contracts/CONTRACTS.md): data, split, windo
 | PEMS-BAY | STGCN | 1.35 / 1.67 / 1.84 / 1.95 | 0.941 / 0.852 |
 | PEMS-BAY | LightGBM (baseline) | 1.41 / 1.77 / 1.95 / 2.06 | 0.938 / 0.844 |
 | PEMS-BAY | Persistence (baseline) | 1.59 / 2.17 / 2.63 / 3.04 | 0.882 / 0.529 |
+| Baku-Sim (km/h) | Graph WaveNet | 9.75 / 9.81 / 9.83 / 9.92 | **0.711 / 0.692** |
+| Baku-Sim (km/h) | STGCN | **9.64 / 9.73 / 9.82 / 9.92** | 0.709 / 0.691 |
+| Baku-Sim (km/h) | LightGBM (baseline) | 11.13 / 11.17 / 11.08 / 11.22 | 0.692 / 0.677 |
+| Baku-Sim (km/h) | Persistence (baseline) | 13.19 / 13.45 / 13.55 / 13.72 | 0.528 / 0.476 |
 
 Graph WaveNet matches the published numbers on both datasets (METR-LA 2.69 / 3.07 / 3.53, PEMS-BAY
 1.30 / 1.63 / 1.95 at 15 / 30 / 60 min).
@@ -74,4 +78,4 @@ GPU time at full speed on a laptop RTX 4050 (an A100 slice is faster): METR-LA S
 - **The PEMS-BAY checkpoints** were trained on the contract split directly (2026-12-16/17). `data/processed/pems-bay` was built with `data_etl.benchmarks` from a local copy of `distances_bay_2017.csv` with a `from,to,cost` header added (the original file has none, so `make etl` fails with `KeyError: 'from'`).
 - **`p_congested`** (exported since Dec 18) is the stacked probability (`gnn/stack.py`): a LightGBM classifier on the GNN forecast, the last hour of speeds, the neighbours' speed and the calendar frequency, fitted on val. It beats LightGBM's own classifier at every horizon on both datasets (PR-AUC, AUROC, F1, precision@10; day-block bootstrap intervals in `docs/gnn_report.md` §5.5). The forecast-only calibrated probability (isotonic on `(threshold − ŷ) / validation MAE`) is its input and the fallback for a run without a stack (`GNN_PROBA=calibrated`).
 - **The learned adjacency** of Graph WaveNet is dense and long-range. Only 7 % (METR-LA) / 6 % (PEMS-BAY) of its 300 strongest links are road-graph neighbours, and their median length is the same as for random sensor pairs (10 km). It captures network-wide co-movement, not hidden roads.
-- **Baku-Sim:** `gnn.predict` raises `NotImplementedError` (so the demo falls back to the baselines) until a model is trained on `baku-sim`. Training uses the same command with `--dataset baku-sim`; add `flow` and `occupancy` to `features` if wanted.
+- **Baku-Sim:** trained with `configs/gnn/{gwnet,stgcn}_baku-sim.yaml` (same settings as METR-LA, speed + time of day). The simulated speeds are noisy, so errors are high for every model; see report §5.6. `gnn.predict` raises `NotImplementedError` for a dataset without a trained model (the demo then falls back to the baselines).

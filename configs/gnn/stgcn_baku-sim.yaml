@@ -1,0 +1,22 @@
+# Baku-Sim (Part 1, SUMO on the Part 5 network): 20 sensors, 60 days, speed in km/h.
+# Same settings as METR-LA; flow/occupancy are not used (same inputs as the LA/Bay models).
+dataset: baku-sim
+features: [speed, tod]   # model inputs (names from meta.json); speed is scaled with scaler.json
+model: stgcn
+model_args:
+  ks: 3              # Chebyshev order
+  kt: 3              # temporal kernel
+  blocks: [[64, 16, 64], [64, 16, 64]]
+  end_channels: 128
+  dropout: 0.3
+train:
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  lr_step: 10        # halve lr every 10 epochs
+  lr_gamma: 0.5
+  max_epochs: 100
+  patience: 15
+  clip: 5
+  amp: false
+  seed: 42
