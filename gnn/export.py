@@ -132,7 +132,10 @@ def congestion_table(dataset: str, models: list[str]) -> str:
     return "\n".join(lines)
 
 
-def main(dataset: str, models: list[str]) -> pd.DataFrame:
+def main(dataset: str, models: list[str], proba: str | None = None) -> pd.DataFrame:
+    """proba: "stack" (default via GNN_PROBA, falls back to calibrated) or "calibrated"."""
+    from .stack import load_test_prob
+
     ds = load(dataset)
     filled = forward_fill(np.asarray(ds.X[..., 0]))
     out = extras_dir(dataset)
@@ -141,13 +144,13 @@ def main(dataset: str, models: list[str]) -> pd.DataFrame:
     metrics, tops = [], []
     for model in models:
         rdir = run_dir(dataset, model)
-        pz, cz = np.load(rdir / "pred_test.npz"), np.load(rdir / "prob_test.npz")
+        pz = np.load(rdir / "pred_test.npz")
         origins = pz["origins"]
-        assert np.array_equal(origins, cz["origins"]) and np.array_equal(
-            origins, ds.origins("test")
-        )
+        variant, p_orig, prob, steps = load_test_prob(ds, rdir, proba)
+        assert np.array_equal(origins, p_orig) and np.array_equal(origins, ds.origins("test"))
         pred = pz["pred"].astype(np.float32)[:, cols]
-        prob = cz["prob"].astype(np.float32)[:, cols]
+        prob = prob[:, [steps.index(s) for s in REPORT_STEPS]]
+        print(f"{model}: p_congested = {variant}", flush=True)
         fc = arrays_to_frame(pred, ds.issue_times(origins), ds.sensor_ids, model, dataset,
                              "test", REPORT_STEPS, p_congested=prob)  # fmt: skip
         path = forecast_path(dataset, model)
@@ -174,5 +177,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True)
     ap.add_argument("--models", nargs="+", default=["gwnet", "stgcn"])
+    ap.add_argument(
+        "--proba",
+        choices=["calibrated", "stack"],
+        help="p_congested variant (default: $GNN_PROBA or stack)",
+    )
     a = ap.parse_args()
-    main(a.dataset, a.models)
+    main(a.dataset, a.models, a.proba)
