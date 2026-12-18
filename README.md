@@ -80,7 +80,7 @@ evaluation, and differ only in how they read the hour: LSTM and GRU (memory), Tr
 | Persistence | 3.49 | 5.35 | 1.59 | 3.04 |
 | *Graph WaveNet (Part 4)* | *2.69* | *3.49* | *1.30* | *1.94* |
 
-Bold: best without the road graph.
+Bold: best without the road graph. All tables and graphs: [`docs/ts_results/`](docs/ts_results/README.md).
 
 **Conclusions**
 - PatchTST is the best of the four networks at every horizon on both datasets.
