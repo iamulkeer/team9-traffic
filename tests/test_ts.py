@@ -219,3 +219,28 @@ def test_15min_forecast_matches_hand_computed_mae(mock_env, ts_forecast):
     shared = evaluate_forecast(fc, "mock-la", "test")
     got = shared[(shared["model"] == "lstm") & (shared["horizon_min"] == 15)]["MAE"].item()
     assert hand == pytest.approx(got, rel=1e-4)
+
+
+def test_export_matches_shared_metrics(mock_env, ts_forecast, tmp_path):
+    from eval.forecast_metrics import evaluate_forecast
+    from ts.export import export
+
+    dst = tmp_path / "ts_forecast.parquet"
+    export("mock-la", ts_forecast, dst)
+    d = pd.read_parquet(dst)
+    assert (d["y_true"] > 0).all() and set(d["congested_true"].unique()) <= {0, 1}
+    got = (d["y_true"] - d["y_pred"]).abs().groupby(d["horizon_min"]).mean()
+    ref = evaluate_forecast(str(ts_forecast), "mock-la").set_index("horizon_min")["MAE"]
+    assert np.allclose(got.to_numpy(), ref.loc[got.index].to_numpy(), rtol=1e-4)
+
+
+def test_plots_run_end_to_end(mock_env, ts_forecast):
+    pytest.importorskip("matplotlib")
+    from ts.plots import main
+    from ts.report import build
+
+    root = ts_forecast.parent
+    build("mock-la", root / "none", ts_forecast, root)
+    main(["--dataset", "mock-la", "--baselines", str(root / "none"), "--out", str(root)])
+    assert (root / "figures" / "03_metrics_by_horizon.png").exists()
+    assert (root / "analysis.csv").exists()

@@ -16,6 +16,7 @@ venv/
 
 # Data & artifacts: never commit them. Shared copies live in /data/teams/team9/
 data/*
+data_cleaned/
 !data/raw/
 data/raw/*
 !data/raw/sensor_graph/
