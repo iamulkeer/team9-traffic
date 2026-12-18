@@ -1,0 +1,20 @@
+# Part 2: YOLO26s on UA-DETRAC.  python -m cv.train --config configs/cv_yolo26s.yaml
+# Same recipe as cv_yolo26n.yaml so the n-vs-s comparison is fair; only model and batch differ.
+run_name: cv_yolo26s
+model: yolo26s.pt
+data: ${TEAM9_DATA}/detrac_yolo/data.yaml
+train:
+  epochs: 40
+  patience: 10
+  imgsz: 960
+  batch: 16             # estimate ~10 GB at 960 with AMP (check GPU_mem in the log); 8 on OOM
+  workers: 8
+  optimizer: auto
+  cos_lr: true
+  close_mosaic: 5
+  amp: true
+  cache: false
+  seed: 0
+  deterministic: false
+  plots: true
+  val: true
