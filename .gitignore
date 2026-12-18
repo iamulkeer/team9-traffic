@@ -48,3 +48,5 @@ sim_out/
 .DS_Store
 .idea/
 .vscode/
+# Part 2 deliverable (8 KB): the demo and Parts 3-5 read it
+!docs/cv_results/cv_obs.parquet
