@@ -1,0 +1,58 @@
+{
+  "run_name": "cv_yolo26n",
+  "model": "yolo26n.pt",
+  "data": "/data/teams/team9/data/detrac_yolo/data.yaml",
+  "train": {
+    "epochs": 40,
+    "patience": 10,
+    "imgsz": 960,
+    "batch": 32,
+    "workers": 8,
+    "optimizer": "auto",
+    "cos_lr": true,
+    "close_mosaic": 5,
+    "amp": true,
+    "cache": false,
+    "seed": 0,
+    "deterministic": false,
+    "plots": true,
+    "val": true,
+    "device": "cpu"
+  },
+  "val": {
+    "mAP50": 0.7759082264808006,
+    "mAP50_95": 0.60212637421447,
+    "precision": 0.8096694359974534,
+    "recall": 0.7236602822122686,
+    "per_class_mAP50_95": {
+      "car": 0.6988651623615387,
+      "bus": 0.8069833368977791,
+      "van": 0.5740870484084872,
+      "others": 0.32856994919007493
+    },
+    "speed_ms": {
+      "preprocess": 0.815,
+      "inference": 50.38,
+      "loss": 0.0,
+      "postprocess": 0.597
+    }
+  },
+  "test": {
+    "mAP50": 0.5325877880232849,
+    "mAP50_95": 0.37892359523963826,
+    "precision": 0.5864168091070161,
+    "recall": 0.4999937268180977,
+    "per_class_mAP50_95": {
+      "car": 0.5803682293808516,
+      "bus": 0.4730818296983907,
+      "van": 0.3665677285270883,
+      "others": 0.09567659335222249
+    },
+    "speed_ms": {
+      "preprocess": 0.82,
+      "inference": 53.207,
+      "loss": 0.0,
+      "postprocess": 1.202
+    }
+  }
+}

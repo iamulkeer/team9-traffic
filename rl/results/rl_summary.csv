@@ -1,0 +1,16 @@
+scenario,controller,mean,std,vs_fixed_pct
+incident,actuated,12.64,0.79,12.35
+incident,dqn,12.83,0.77,11.04
+incident,fixed_webster,14.42,0.65,0.0
+incident,max_pressure,25.16,1.34,-74.49
+incident,ppo,12.24,0.64,15.11
+normal,actuated,11.74,0.38,9.91
+normal,dqn,11.43,0.34,12.34
+normal,fixed_webster,13.04,0.48,0.0
+normal,max_pressure,15.84,0.32,-21.54
+normal,ppo,10.86,0.47,16.71
+peak,actuated,36.09,4.86,-36.21
+peak,dqn,27.63,3.06,-4.3
+peak,fixed_webster,26.49,1.2,0.0
+peak,max_pressure,31.83,3.07,-20.15
+peak,ppo,26.37,1.46,0.45

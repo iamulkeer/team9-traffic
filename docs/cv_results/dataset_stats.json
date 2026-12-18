@@ -1,0 +1,1458 @@
+{
+  "splits": {
+    "train": {
+      "sequences": 50,
+      "images": 13440,
+      "boxes": {
+        "car": 83264,
+        "van": 9229,
+        "bus": 6130,
+        "others": 589
+      }
+    },
+    "val": {
+      "sequences": 10,
+      "images": 1501,
+      "boxes": {
+        "car": 10557,
+        "van": 1315,
+        "others": 92,
+        "bus": 335
+      }
+    },
+    "test": {
+      "sequences": 40,
+      "images": 5625,
+      "boxes": {
+        "car": 55557,
+        "van": 3891,
+        "bus": 7252,
+        "others": 1701
+      }
+    }
+  },
+  "sequences": [
+    {
+      "seq": "MVI_20011",
+      "split": "val",
+      "images": 67,
+      "classes": {
+        "car": 716,
+        "van": 31,
+        "others": 21,
+        "bus": 10
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20012",
+      "split": "train",
+      "images": 188,
+      "classes": {
+        "car": 1299,
+        "van": 159,
+        "bus": 269
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20032",
+      "split": "train",
+      "images": 88,
+      "classes": {
+        "car": 335
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20033",
+      "split": "train",
+      "images": 157,
+      "classes": {
+        "car": 839,
+        "van": 152,
+        "bus": 65
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20034",
+      "split": "train",
+      "images": 160,
+      "classes": {
+        "car": 1611,
+        "bus": 277,
+        "van": 98
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20035",
+      "split": "train",
+      "images": 160,
+      "classes": {
+        "car": 2086,
+        "van": 292
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20051",
+      "split": "val",
+      "images": 91,
+      "classes": {
+        "van": 30,
+        "car": 780,
+        "bus": 91
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20052",
+      "split": "train",
+      "images": 139,
+      "classes": {
+        "car": 1397,
+        "bus": 139,
+        "van": 137
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20061",
+      "split": "train",
+      "images": 160,
+      "classes": {
+        "car": 1474,
+        "van": 208,
+        "bus": 177
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20062",
+      "split": "train",
+      "images": 160,
+      "classes": {
+        "car": 612,
+        "van": 145,
+        "others": 37,
+        "bus": 100
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20063",
+      "split": "train",
+      "images": 160,
+      "classes": {
+        "car": 970,
+        "bus": 155,
+        "van": 144,
+        "others": 24
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20064",
+      "split": "train",
+      "images": 160,
+      "classes": {
+        "car": 2692,
+        "van": 93,
+        "bus": 48
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_20065",
+      "split": "val",
+      "images": 120,
+      "classes": {
+        "car": 1431,
+        "bus": 126,
+        "van": 169
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_39031",
+      "split": "test",
+      "images": 147,
+      "classes": {
+        "car": 951,
+        "van": 93
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_39051",
+      "split": "test",
+      "images": 106,
+      "classes": {
+        "car": 222,
+        "van": 18,
+        "bus": 16
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_39211",
+      "split": "test",
+      "images": 157,
+      "classes": {
+        "car": 271,
+        "bus": 116,
+        "van": 55
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_39271",
+      "split": "test",
+      "images": 157,
+      "classes": {
+        "car": 635,
+        "bus": 183,
+        "van": 47
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_39311",
+      "split": "test",
+      "images": 151,
+      "classes": {
+        "car": 1894,
+        "van": 61,
+        "bus": 307
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_39361",
+      "split": "test",
+      "images": 203,
+      "classes": {
+        "car": 1118,
+        "van": 79,
+        "bus": 37
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_39371",
+      "split": "test",
+      "images": 139,
+      "classes": {
+        "car": 588,
+        "bus": 82
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_39401",
+      "split": "test",
+      "images": 139,
+      "classes": {
+        "car": 1209,
+        "bus": 161,
+        "van": 97
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_39501",
+      "split": "test",
+      "images": 54,
+      "classes": {
+        "bus": 164,
+        "car": 389,
+        "van": 33
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_39511",
+      "split": "test",
+      "images": 38,
+      "classes": {
+        "car": 151,
+        "bus": 94
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_39761",
+      "split": "train",
+      "images": 267,
+      "classes": {
+        "car": 687,
+        "bus": 82
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_39771",
+      "split": "train",
+      "images": 114,
+      "classes": {
+        "car": 601,
+        "bus": 103,
+        "van": 33
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_39781",
+      "split": "train",
+      "images": 373,
+      "classes": {
+        "car": 975,
+        "van": 19,
+        "bus": 528,
+        "others": 45
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_39801",
+      "split": "train",
+      "images": 177,
+      "classes": {
+        "car": 996,
+        "others": 5
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_39811",
+      "split": "train",
+      "images": 104,
+      "classes": {
+        "car": 127
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_39821",
+      "split": "val",
+      "images": 88,
+      "classes": {
+        "car": 345,
+        "van": 63,
+        "bus": 19
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_39851",
+      "split": "train",
+      "images": 258,
+      "classes": {
+        "car": 823,
+        "bus": 157,
+        "van": 70
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_39861",
+      "split": "train",
+      "images": 149,
+      "classes": {
+        "car": 466,
+        "bus": 20
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_39931",
+      "split": "train",
+      "images": 218,
+      "classes": {
+        "car": 719,
+        "bus": 88
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40131",
+      "split": "train",
+      "images": 329,
+      "classes": {
+        "car": 2465,
+        "van": 197,
+        "bus": 450
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40141",
+      "split": "train",
+      "images": 320,
+      "classes": {
+        "car": 1000,
+        "van": 266
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40152",
+      "split": "val",
+      "images": 175,
+      "classes": {
+        "car": 476,
+        "van": 67,
+        "others": 13,
+        "bus": 26
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40161",
+      "split": "train",
+      "images": 298,
+      "classes": {
+        "bus": 171,
+        "car": 999,
+        "van": 203
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40162",
+      "split": "train",
+      "images": 346,
+      "classes": {
+        "car": 1940,
+        "bus": 287,
+        "van": 94
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40171",
+      "split": "train",
+      "images": 230,
+      "classes": {
+        "car": 1444,
+        "bus": 341,
+        "van": 31
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40172",
+      "split": "train",
+      "images": 527,
+      "classes": {
+        "bus": 129,
+        "van": 140,
+        "car": 3394,
+        "others": 41
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40181",
+      "split": "train",
+      "images": 340,
+      "classes": {
+        "car": 909,
+        "bus": 474,
+        "van": 89,
+        "others": 20
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40191",
+      "split": "val",
+      "images": 250,
+      "classes": {
+        "car": 3488,
+        "van": 479,
+        "others": 12
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40192",
+      "split": "train",
+      "images": 439,
+      "classes": {
+        "car": 4917,
+        "van": 853,
+        "others": 35,
+        "bus": 71
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40201",
+      "split": "train",
+      "images": 185,
+      "classes": {
+        "car": 2113,
+        "van": 164
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40204",
+      "split": "train",
+      "images": 245,
+      "classes": {
+        "car": 3991,
+        "van": 570,
+        "bus": 55
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40211",
+      "split": "train",
+      "images": 387,
+      "classes": {
+        "car": 1300,
+        "van": 218,
+        "others": 7,
+        "bus": 20
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40212",
+      "split": "train",
+      "images": 338,
+      "classes": {
+        "car": 1505,
+        "van": 190,
+        "bus": 40,
+        "others": 5
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40213",
+      "split": "val",
+      "images": 179,
+      "classes": {
+        "car": 700,
+        "van": 125,
+        "others": 16,
+        "bus": 14
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40241",
+      "split": "train",
+      "images": 464,
+      "classes": {
+        "car": 3927,
+        "van": 550,
+        "others": 38,
+        "bus": 15
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40243",
+      "split": "train",
+      "images": 253,
+      "classes": {
+        "car": 1923,
+        "van": 267,
+        "bus": 35,
+        "others": 15
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40244",
+      "split": "train",
+      "images": 269,
+      "classes": {
+        "car": 1688,
+        "van": 172,
+        "bus": 26
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40701",
+      "split": "test",
+      "images": 113,
+      "classes": {
+        "car": 1269,
+        "bus": 155,
+        "others": 46,
+        "van": 143
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40711",
+      "split": "test",
+      "images": 103,
+      "classes": {
+        "bus": 74,
+        "car": 604,
+        "others": 88,
+        "van": 35
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40712",
+      "split": "test",
+      "images": 240,
+      "classes": {
+        "van": 149,
+        "car": 2129,
+        "others": 49,
+        "bus": 54
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40714",
+      "split": "test",
+      "images": 118,
+      "classes": {
+        "car": 2647,
+        "bus": 666,
+        "others": 103
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40732",
+      "split": "train",
+      "images": 424,
+      "classes": {
+        "bus": 150,
+        "car": 2077,
+        "others": 72,
+        "van": 56
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40742",
+      "split": "test",
+      "images": 166,
+      "classes": {
+        "car": 1534,
+        "bus": 999
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40743",
+      "split": "test",
+      "images": 163,
+      "classes": {
+        "bus": 188,
+        "car": 1120,
+        "van": 94
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40751",
+      "split": "train",
+      "images": 229,
+      "classes": {
+        "van": 9,
+        "car": 1104,
+        "bus": 368,
+        "others": 18
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40752",
+      "split": "val",
+      "images": 203,
+      "classes": {
+        "car": 1510,
+        "bus": 49,
+        "van": 173,
+        "others": 20
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40761",
+      "split": "test",
+      "images": 203,
+      "classes": {
+        "car": 1832,
+        "bus": 232,
+        "van": 38,
+        "others": 21
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40762",
+      "split": "test",
+      "images": 183,
+      "classes": {
+        "car": 1368,
+        "van": 39,
+        "others": 54,
+        "bus": 71
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40763",
+      "split": "test",
+      "images": 175,
+      "classes": {
+        "car": 920,
+        "others": 49,
+        "bus": 43,
+        "van": 9
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40771",
+      "split": "test",
+      "images": 172,
+      "classes": {
+        "car": 934,
+        "bus": 147,
+        "others": 41,
+        "van": 21
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40772",
+      "split": "test",
+      "images": 120,
+      "classes": {
+        "car": 1471,
+        "bus": 94
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40773",
+      "split": "test",
+      "images": 99,
+      "classes": {
+        "car": 732,
+        "bus": 43,
+        "others": 18,
+        "van": 9
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40774",
+      "split": "test",
+      "images": 95,
+      "classes": {
+        "car": 449,
+        "van": 41,
+        "bus": 76,
+        "others": 16
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40775",
+      "split": "test",
+      "images": 98,
+      "classes": {
+        "car": 958,
+        "others": 33,
+        "bus": 129,
+        "van": 22
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40792",
+      "split": "test",
+      "images": 181,
+      "classes": {
+        "car": 1177,
+        "others": 31,
+        "van": 15
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40793",
+      "split": "test",
+      "images": 196,
+      "classes": {
+        "car": 1763,
+        "bus": 128,
+        "van": 21
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40851",
+      "split": "test",
+      "images": 114,
+      "classes": {
+        "van": 46,
+        "car": 1501
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40852",
+      "split": "test",
+      "images": 115,
+      "classes": {
+        "car": 1938,
+        "van": 136,
+        "bus": 30
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40853",
+      "split": "test",
+      "images": 159,
+      "classes": {
+        "car": 2689,
+        "van": 399,
+        "bus": 305
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40854",
+      "split": "test",
+      "images": 120,
+      "classes": {
+        "car": 1621,
+        "bus": 175,
+        "van": 243
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40855",
+      "split": "test",
+      "images": 109,
+      "classes": {
+        "car": 2785,
+        "bus": 55,
+        "van": 184
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "cloudy"
+      }
+    },
+    {
+      "seq": "MVI_40863",
+      "split": "test",
+      "images": 167,
+      "classes": {
+        "car": 1658,
+        "bus": 1133,
+        "others": 155,
+        "van": 334
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40864",
+      "split": "test",
+      "images": 152,
+      "classes": {
+        "car": 3737,
+        "bus": 379,
+        "van": 384,
+        "others": 18
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40871",
+      "split": "train",
+      "images": 344,
+      "classes": {
+        "car": 5938,
+        "van": 1055,
+        "bus": 344
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40891",
+      "split": "test",
+      "images": 155,
+      "classes": {
+        "car": 2442,
+        "van": 186,
+        "others": 155,
+        "bus": 63
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40892",
+      "split": "test",
+      "images": 179,
+      "classes": {
+        "car": 2857,
+        "others": 179,
+        "bus": 327,
+        "van": 314
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40901",
+      "split": "test",
+      "images": 134,
+      "classes": {
+        "car": 948,
+        "others": 134,
+        "van": 95,
+        "bus": 29
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40902",
+      "split": "test",
+      "images": 101,
+      "classes": {
+        "car": 702,
+        "bus": 215,
+        "van": 63,
+        "others": 20
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40903",
+      "split": "test",
+      "images": 106,
+      "classes": {
+        "car": 1782,
+        "others": 113,
+        "bus": 212,
+        "van": 145
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40904",
+      "split": "test",
+      "images": 127,
+      "classes": {
+        "others": 160,
+        "car": 942,
+        "bus": 38,
+        "van": 110
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40905",
+      "split": "test",
+      "images": 171,
+      "classes": {
+        "car": 1620,
+        "others": 218,
+        "van": 133,
+        "bus": 32
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_40962",
+      "split": "train",
+      "images": 375,
+      "classes": {
+        "car": 1465,
+        "bus": 20,
+        "van": 99
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40963",
+      "split": "train",
+      "images": 364,
+      "classes": {
+        "car": 2078,
+        "van": 211,
+        "bus": 150
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40981",
+      "split": "train",
+      "images": 399,
+      "classes": {
+        "car": 1932,
+        "van": 206,
+        "bus": 23
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40991",
+      "split": "train",
+      "images": 335,
+      "classes": {
+        "car": 918
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_40992",
+      "split": "val",
+      "images": 213,
+      "classes": {
+        "car": 514,
+        "van": 14
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "night"
+      }
+    },
+    {
+      "seq": "MVI_41063",
+      "split": "train",
+      "images": 301,
+      "classes": {
+        "car": 1798,
+        "van": 282,
+        "bus": 16,
+        "others": 39
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_41073",
+      "split": "train",
+      "images": 365,
+      "classes": {
+        "car": 1948,
+        "van": 221,
+        "others": 23
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "sunny"
+      }
+    },
+    {
+      "seq": "MVI_63521",
+      "split": "train",
+      "images": 411,
+      "classes": {
+        "car": 2422,
+        "bus": 423,
+        "van": 198,
+        "others": 45
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_63525",
+      "split": "train",
+      "images": 197,
+      "classes": {
+        "car": 439,
+        "bus": 233,
+        "van": 44
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_63544",
+      "split": "train",
+      "images": 192,
+      "classes": {
+        "van": 66,
+        "car": 314,
+        "bus": 25
+      },
+      "attrs": {
+        "camera_state": "stable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_63552",
+      "split": "val",
+      "images": 115,
+      "classes": {
+        "car": 597,
+        "van": 164,
+        "others": 10
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_63553",
+      "split": "train",
+      "images": 281,
+      "classes": {
+        "van": 286,
+        "car": 1966,
+        "others": 14,
+        "bus": 35
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_63554",
+      "split": "train",
+      "images": 289,
+      "classes": {
+        "car": 1795,
+        "van": 313,
+        "others": 7
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_63561",
+      "split": "train",
+      "images": 257,
+      "classes": {
+        "car": 1846,
+        "others": 46,
+        "van": 215
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_63562",
+      "split": "train",
+      "images": 237,
+      "classes": {
+        "car": 1218,
+        "van": 189,
+        "others": 19,
+        "bus": 14
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "rainy"
+      }
+    },
+    {
+      "seq": "MVI_63563",
+      "split": "train",
+      "images": 278,
+      "classes": {
+        "van": 225,
+        "car": 1782,
+        "others": 34,
+        "bus": 7
+      },
+      "attrs": {
+        "camera_state": "unstable",
+        "sence_weather": "rainy"
+      }
+    }
+  ],
+  "train_stride": 5,
+  "eval_stride": 10
+}

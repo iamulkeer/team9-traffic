@@ -139,7 +139,7 @@ def mock_cv_obs(start="2026-03-02 07:00", minutes=120, camera_id="cam01", edge_i
                     "density_veh_km": float(dens),
                     "speed_kmh": float(spd),
                     "n_tracks": int(c.sum()),
-                    "occupancy": float(min(1.0, dens / 150)),
+                    "occupancy": float(min(100.0, dens / 1.5)),
                 }
             )
     df = pd.DataFrame(rows)

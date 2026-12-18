@@ -1,0 +1,10 @@
+<configuration>
+    <input>
+        <net-file value="../network/grid_4x4_fixed.net.xml"/>
+        <route-files value="../routes/peak_seed45.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="3600"/>
+    </time>
+</configuration>

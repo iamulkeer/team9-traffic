@@ -23,8 +23,12 @@ tracking = ["mlflow>=2.12"]
 plots = ["matplotlib>=3.8"]
 dashboard = ["streamlit>=1.50", "pydeck>=0.9", "opencv-python-headless>=4.9"]
 sim = ["eclipse-sumo>=1.20", "traci>=1.20", "sumolib>=1.20"]
+cv = ["ultralytics>=8.4.0", "lap>=0.5"]   # Part 2: YOLO26 + ByteTrack/BoT-SORT (lap = track matching)
 dev = ["pytest>=8", "ruff>=0.5", "black>=24", "pre-commit>=3.7"]
-all = ["team9-traffic[baselines,tracking,plots,dashboard,sim,dev]"]
+all = ["team9-traffic[baselines,tracking,plots,dashboard,sim,cv,dev]"]
+
+[tool.setuptools.package-data]
+cv = ["trackers/*.yaml"]
 
 [tool.setuptools.packages.find]
 include = ["data_etl*", "eval*", "baselines*", "baku_sim*", "pipeline*", "dashboard*", "cv*", "ts*", "gnn*", "rl*", "tools*"]
