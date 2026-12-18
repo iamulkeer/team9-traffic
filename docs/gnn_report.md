@@ -54,8 +54,13 @@ PEMS-BAY: STGCN ≈ 55 min (59 epochs, best 43), Graph WaveNet ≈ 3.5 h (74 epo
   definition changes.
 - **Calendar-prior variant**: logistic regression on the score plus how often the road was congested at the
   same time of week during training, plus whether it is congested now. Fitted on validation only.
-- **Exported**: the forecast-only probability (`p_congested` in `forecast.parquet`). The prior variant is
-  reported below for comparison only.
+- **Stacked variant** (`gnn.stack`, §5.5): a LightGBM classifier whose inputs are the GNN forecast for the
+  next hour plus the last hour of measured speeds, the neighbours' current speed and the calendar frequency.
+  One model for all 12 horizons, fitted on the validation split only. Every input comes from the 12-step
+  input window, so the live `gnn.predict` and the exported files use exactly the same features.
+- **Exported (since Dec 18)**: the stacked probability. It is `p_congested` in `forecast.parquet`, the top-k
+  list, the risk maps and the live `gnn.predict`. The forecast-only probability stays available
+  (`GNN_PROBA=calibrated`) and is reported below for comparison, as is the prior variant.
 - **Top-k risk**: at each forecast time, the 10 roads with the highest probability.
 - **Evaluation**: PR-AUC (congestion is rare, so ROC-AUC alone flatters every model), F1, Brier score and
   precision@10. All are reported on all roads and on **onset** cases (roads free-flowing at forecast time), and
@@ -117,8 +122,10 @@ MAE / RMSE (mph) / MAPE.
 
 | Model | 15 min PR-AUC / AUROC / F1 / P@10 | 60 min PR-AUC / AUROC / F1 / P@10 |
 | --- | --- | --- |
-| Graph WaveNet | 0.899 / 0.977 / 0.853 / 0.557 | 0.786 / 0.949 / 0.764 / 0.500 |
-| STGCN | 0.893 / 0.976 / 0.851 / 0.556 | 0.778 / 0.947 / 0.760 / 0.499 |
+| **Graph WaveNet + stack (exported)** | **0.923 / 0.986 / 0.847 / 0.573** | **0.848 / 0.971 / 0.763 / 0.534** |
+| STGCN + stack (exported) | 0.918 / 0.985 / 0.841 / 0.571 | 0.838 / 0.969 / 0.752 / 0.531 |
+| Graph WaveNet, forecast only | 0.899 / 0.977 / 0.853 / 0.557 | 0.786 / 0.949 / 0.764 / 0.500 |
+| STGCN, forecast only | 0.893 / 0.976 / 0.851 / 0.556 | 0.778 / 0.947 / 0.760 / 0.499 |
 | LightGBM (team baseline) | 0.907 / 0.982 / 0.831 / 0.561 | 0.831 / 0.962 / 0.745 / 0.521 |
 | Persistence (team baseline) | 0.853 / 0.965 / 0.818 / 0.538 | 0.590 / 0.876 / 0.640 / 0.424 |
 | Historical average (team baseline) | 0.765 / 0.940 / 0.667 / 0.496 | 0.765 / 0.940 / 0.667 / 0.496 |
@@ -140,6 +147,7 @@ which the road was congested at that time of week.
 Full tables with F1, Brier and precision@10 are in `outputs/gnn/metr-la/congestion_table.md`.
 
 - **Both GNNs beat persistence and the calendar at every horizon.**
+- **The exported (stacked) GNN probability beats LightGBM at every horizon** (§5.5).
 - **LightGBM is slightly better than the forecast-only GNN probability** (PR-AUC 0.907 vs 0.899 at 15 min,
   0.831 vs 0.786 at 60 min), even though its speed forecast is clearly worse. It has a classifier trained
   directly on the congestion label, with calendar features. Our probability only thresholds the speed forecast.
@@ -155,8 +163,10 @@ Full tables with F1, Brier and precision@10 are in `outputs/gnn/metr-la/congesti
 
 | Model (shared `eval`) | 15 min PR-AUC / AUROC / F1 / P@10 | 60 min PR-AUC / AUROC / F1 / P@10 |
 | --- | --- | --- |
-| Graph WaveNet | 0.920 / 0.990 / 0.875 / 0.361 | 0.789 / 0.965 / 0.768 / 0.310 |
-| STGCN | 0.917 / 0.990 / 0.870 / 0.357 | 0.787 / 0.963 / 0.764 / 0.305 |
+| **Graph WaveNet + stack (exported)** | **0.943 / 0.995 / 0.876 / 0.370** | **0.854 / 0.984 / 0.783 / 0.334** |
+| STGCN + stack (exported) | 0.941 / 0.995 / 0.871 / 0.369 | 0.852 / 0.984 / 0.781 / 0.333 |
+| Graph WaveNet, forecast only | 0.920 / 0.990 / 0.875 / 0.361 | 0.789 / 0.965 / 0.768 / 0.310 |
+| STGCN, forecast only | 0.917 / 0.990 / 0.870 / 0.357 | 0.787 / 0.963 / 0.764 / 0.305 |
 | LightGBM (team baseline) | 0.938 / 0.994 / 0.864 / 0.366 | 0.844 / 0.982 / 0.768 / 0.325 |
 | Persistence (team baseline) | 0.882 / 0.990 / 0.842 / 0.353 | 0.529 / 0.932 / 0.595 / 0.257 |
 | Historical average (team baseline) | 0.770 / 0.968 / 0.706 / 0.295 | 0.770 / 0.968 / 0.706 / 0.294 |
@@ -176,7 +186,7 @@ Full tables with F1, Brier and precision@10 are in `outputs/gnn/metr-la/congesti
   most (2× the calendar at 15 min), and the calibration is close to perfect.
 - **Here LightGBM stays ahead on PR-AUC even against the GNN + calendar prior**, by 0.003–0.005 (within noise
   of one run, but consistently). The GNN has the higher F1 at p ≥ 0.5 up to 45 min and ties at 60 min.
-  LightGBM was not evaluated on the onset subset, so that comparison is open.
+  The stacked variant (exported) beats LightGBM at every horizon here too (§5.5), including on onset.
 
 ### 5.3 What Graph WaveNet learned about the road network
 
@@ -200,18 +210,75 @@ graph (`outputs/gnn/metr-la/figures/gwnet/`: `adj_heatmap.png`, `learned_vs_dist
 
 ### 5.4 Risk map examples
 
-`risk_map.html` colours each sensor by its congestion probability 30 minutes ahead and rings the 10 highest-risk
-roads in black:
+`risk_map.html` colours each sensor by its (exported, stacked) congestion probability 30 minutes ahead and rings
+the 10 highest-risk roads in black. The map shows the busiest weekday 17:00 of the test period:
 
-- STGCN, issued 2012-06-15 17:00: **10 of the top 10** became congested.
-- Graph WaveNet, issued 2012-06-21 17:00: **9 of the top 10** became congested.
-- PEMS-BAY, STGCN issued 2017-06-07 17:00 and Graph WaveNet issued 2017-06-27 17:00: **10 of the top 10** each.
+- METR-LA, issued 2012-06-21 17:00: **10 of the top 10** became congested, for both models (9 of 10 with the
+  forecast-only probability).
+- PEMS-BAY, issued 2017-06-07 17:00: **10 of the top 10** for both models.
 
 A single map is an illustration. The precision@10 values in §5.2 are the evidence.
 
+### 5.5 Robustness checks and a stronger congestion probability
+
+All numbers in this section are on the test split. Intervals are 95% **day-block bootstrap** intervals
+(1,000 draws; whole test days are resampled, so the strong correlation within a day is kept). They cover the
+uncertainty from the test data, not from training randomness (one training run per model). Files:
+`outputs/gnn/<dataset>/analysis/` (`python -m gnn.analysis`, `python -m gnn.stack`).
+
+**Is the speed-forecast gain over LightGBM real?** Yes, on both datasets and at every horizon. MAE gap,
+Graph WaveNet minus LightGBM (mph, negative = GNN better):
+
+| Dataset | 15 min | 30 min | 45 min | 60 min |
+| --- | --- | --- | --- | --- |
+| METR-LA | −0.35 [−0.38, −0.32] | −0.41 [−0.45, −0.37] | −0.39 [−0.43, −0.35] | −0.36 [−0.40, −0.31] |
+| PEMS-BAY | −0.11 [−0.13, −0.10] | −0.14 [−0.18, −0.12] | −0.14 [−0.20, −0.10] | −0.12 [−0.19, −0.07] |
+
+Averaging the two GNNs' forecasts lowers the error a little further (60-min gap −0.41 on METR-LA, −0.17 on
+PEMS-BAY), so the models make partly different mistakes.
+
+**Where does the error come from?** MAE split by the traffic state at the target time (60 min, Graph
+WaveNet vs LightGBM):
+
+| Dataset | free-flowing | congested | jam starts (onset) | jam clears (recovery) |
+| --- | --- | --- | --- | --- |
+| METR-LA | **2.62** vs 2.86 | **10.44** vs 11.77 | **16.77** vs 17.06 | 10.15 vs 10.15 |
+| PEMS-BAY | **1.56** vs 1.67 | **8.94** vs 9.11 | 12.96 vs **12.37** | **7.77** vs 8.46 |
+
+The GNN is better in steady traffic and inside jams. **A jam that has not started yet is hard for every
+model** (errors of 12–17 mph, five to ten times the free-flow error): the forecasts react late and too
+smoothly. On PEMS-BAY LightGBM is slightly better there at 30–60 min.
+
+**A stronger congestion probability.** The forecast-only probability loses to LightGBM's classifier on
+PR-AUC (§5.2), and the intervals confirm the gap is real (e.g. −0.045 [−0.052, −0.039] at 60 min on
+METR-LA). The stacked variant combines the GNN forecast with the inputs LightGBM uses, and wins clearly
+(shared `eval`, PR-AUC; gap to LightGBM with interval):
+
+| Dataset, model | 15 min | 30 min | 45 min | 60 min |
+| --- | --- | --- | --- | --- |
+| METR-LA, Graph WaveNet + stack | **0.923** (+0.015 [0.013, 0.018]) | **0.888** (+0.019 [0.015, 0.023]) | **0.866** (+0.019 [0.014, 0.024]) | **0.848** (+0.017 [0.012, 0.023]) |
+| METR-LA, STGCN + stack | 0.918 (+0.010) | 0.880 (+0.010) | 0.855 (+0.008) | 0.838 (+0.007, interval includes 0) |
+| METR-LA, LightGBM | 0.907 | 0.870 | 0.847 | 0.831 |
+| PEMS-BAY, Graph WaveNet + stack | **0.943** (+0.006 [0.005, 0.007]) | **0.896** (+0.011 [0.008, 0.014]) | **0.871** (+0.010 [0.006, 0.015]) | **0.854** (+0.010 [0.005, 0.017]) |
+| PEMS-BAY, STGCN + stack | 0.941 (+0.003) | 0.894 (+0.008) | 0.869 (+0.008) | 0.852 (+0.008) |
+| PEMS-BAY, LightGBM | 0.938 | 0.886 | 0.861 | 0.844 |
+
+- With the stack, both GNNs beat every baseline on **every** congestion metric of the shared evaluation (PR-AUC,
+  AUROC, F1, precision@10) at every horizon on both datasets, and the Brier score is lower too (better
+  calibrated).
+- It also helps most where it matters: onset PR-AUC (jam not yet started) at 60 min rises from 0.55 to **0.64**
+  on METR-LA (LightGBM 0.61) and from 0.58 to **0.68** on PEMS-BAY (LightGBM 0.67).
+- The most important inputs are the GNN forecast itself (the threshold distance `z` and the lowest forecast
+  speed up to that horizon), then the calendar frequency. The GNN forecast carries information that recent
+  speeds and the calendar alone do not.
+- Status: **exported since Dec 18** (`forecast.parquet`, top-k, risk maps and the live `gnn.predict` give the
+  same probabilities). `GNN_PROBA=calibrated` switches back to the forecast-only probability.
+
 ## 6. Limitations
 
-- One training run per model (single seed): no confidence intervals on the metrics.
+- One training run per model (single seed). The bootstrap intervals (§5.5) cover the test-data uncertainty,
+  not the variation between training runs.
+- Predicting the start of a jam remains weak for every model (§5.5). The forecasts react late and too smoothly.
 - Graph WaveNet / STGCN use paper defaults; no hyperparameter search.
 - METR-LA and PEMS-BAY are US freeways (2012, 2017); the models do not transfer to Baku without data from there.
 - The congestion threshold is a modelling choice, not an official definition.
