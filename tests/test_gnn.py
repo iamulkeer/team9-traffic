@@ -5,8 +5,9 @@ import importlib
 
 import numpy as np
 import pytest
-import torch
 import yaml
+
+torch = pytest.importorskip("torch")  # CI installs no torch (see .github/workflows/ci.yml)
 
 TINY = {
     "gwnet": {"residual_channels": 8, "dilation_channels": 8, "skip_channels": 16,
