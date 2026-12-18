@@ -5,8 +5,9 @@ import importlib
 
 import numpy as np
 import pytest
-import torch
 import yaml
+
+torch = pytest.importorskip("torch")  # CI installs no torch (see .github/workflows/ci.yml)
 
 TINY = {
     "gwnet": {"residual_channels": 8, "dilation_channels": 8, "skip_channels": 16,
@@ -100,6 +101,62 @@ def test_train_resume_export_predict(gnn_env, capsys):
     r = predict(np.asarray(ds.X[o - 12 : o]), ds.adj, "mock-la", "gwnet")
     assert r["y_pred"].shape == (12, ds.X.shape[1]) == r["p_congested"].shape
     assert np.all((r["p_congested"] >= 0) & (r["p_congested"] <= 1))
+    # a NaN gap in the input (e.g. merged camera data) is treated as missing, not propagated
+    x = np.asarray(ds.X[o - 12 : o]).copy()
+    x[-3:, 0, 0] = np.nan
+    r2 = predict(x, ds.adj, "mock-la", "gwnet")
+    assert np.isfinite(r2["y_pred"]).all() and np.isfinite(r2["p_congested"]).all()
+
+
+def test_stack_probability(gnn_env, monkeypatch, capsys):
+    """gnn.stack: fit on val, same features in batch export and live predict, the default
+    p_congested once fitted, calibrated fallback before / on request."""
+    from data_etl.dataset import load
+    from eval.forecast_io import read_forecast
+    from gnn import congestion, export, predict, train
+    from gnn.data import forecast_path, run_dir
+    from gnn.stack import Context, Stack, load_test_prob, test_probabilities, windows
+
+    monkeypatch.delenv("GNN_PROBA", raising=False)
+    train.main(["--config", str(_config(gnn_env, "gwnet", epochs=1)), "--device", "cpu"])
+    congestion.run("mock-la", "gwnet")
+    ds, rdir = load("mock-la"), run_dir("mock-la", "gwnet")
+    cal = congestion.Calibrator.load(rdir / "calibration.npz")
+    x = np.asarray(ds.X[ds.origins("test")[0] - 12 : ds.origins("test")[0]])
+
+    # before the stack is fitted: default falls back to calibrated, an explicit request fails
+    assert load_test_prob(ds, rdir)[0] == "calibrated"
+    with pytest.raises(FileNotFoundError):
+        load_test_prob(ds, rdir, "stack")
+    before = predict(x, ds.adj, "mock-la", "gwnet")
+    assert np.allclose(before["p_congested"], cal.predict_proba(before["y_pred"][None])[0])
+
+    zv = np.load(rdir / "pred_val.npz")
+    Stack().fit(ds, cal, zv["pred"].astype(np.float32), zv["origins"]).save(rdir)
+    st = Stack.load(rdir)
+    p_test = test_probabilities(ds, rdir, st)
+    assert p_test.shape[1] == 4 and np.all((p_test >= 0) & (p_test <= 1))
+
+    o = ds.origins("test")[:3]
+    pred = np.load(rdir / "pred_test.npz")["pred"][:3].astype(np.float32)
+    batch = st.predict_proba(Context(ds, cal.sigma, st.table), None, windows(ds, o), pred)
+    importlib.import_module("gnn")._CACHE.clear()  # the cached run had no stack yet
+    default = predict(x, ds.adj, "mock-la", "gwnet")
+    calibrated = predict(x, ds.adj, "mock-la", "gwnet", proba="calibrated")["p_congested"]
+    assert default["p_congested"].shape == (12, ds.X.shape[1])
+    # default is now the stack; float16 stored forecast vs float32 live: equal up to rounding
+    assert np.abs(default["p_congested"] - batch[0]).max() < 0.05
+    assert np.allclose(calibrated, cal.predict_proba(default["y_pred"][None])[0])
+
+    # export uses the stack by default, the calibrated one on request
+    export.main("mock-la", ["gwnet"])
+    fc = read_forecast(forecast_path("mock-la", "gwnet"))
+    s15 = fc[fc["horizon_min"] == 15].sort_values(["issue_time", "sensor_id"])
+    assert "p_congested = stack" in capsys.readouterr().out
+    assert np.allclose(s15["p_congested"].to_numpy()[: ds.X.shape[1]],
+                       p_test[0, 0][np.argsort(np.asarray(ds.sensor_ids).astype(str))], atol=1e-3)  # fmt: skip
+    m = export.main("mock-la", ["gwnet"], proba="calibrated")
+    assert set(m["horizon_min"]) == {15, 30, 45, 60} and m["MAE"].notna().all()
 
 
 def test_predict_without_checkpoint_falls_back(gnn_env):

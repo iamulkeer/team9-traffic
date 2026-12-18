@@ -192,10 +192,15 @@ def risk_map(dataset: str, model: str, horizon_min: int = 30, issue_time: str | 
     ds = load(dataset)
     geo = _Geo(ds)
     rdir = run_dir(dataset, model)
-    cz, pz = np.load(rdir / "prob_test.npz"), np.load(rdir / "pred_test.npz")
-    origins = cz["origins"]
+    from .stack import load_test_prob
+
+    variant, origins, probs, steps = load_test_prob(ds, rdir)
+    pz = np.load(rdir / "pred_test.npz")
+    assert np.array_equal(origins, pz["origins"])
     k = horizon_min // 5 - 1
-    prob = cz["prob"][:, k].astype(np.float32)  # [S, N]
+    if k + 1 not in steps:
+        raise ValueError(f"horizon {horizon_min} min not available for p_congested={variant}")
+    prob = probs[:, steps.index(k + 1)]  # [S, N]
     pred = pz["pred"][:, k].astype(np.float32)
     thr = np.asarray(ds.congestion["threshold"], np.float32)
     speed = np.asarray(ds.X[..., 0])

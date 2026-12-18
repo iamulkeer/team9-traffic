@@ -7,14 +7,14 @@ Everything follows [contracts v1](../contracts/CONTRACTS.md): data, split, windo
 
 ## Results: test split (shared `eval`)
 
-| Dataset | Model | MAE 15 / 30 / 45 / 60 min | PR-AUC congestion 15 / 60 min |
+| Dataset | Model | MAE 15 / 30 / 45 / 60 min | PR-AUC congestion 15 / 60 min (exported) |
 | --- | --- | --- | --- |
-| METR-LA | Graph WaveNet | **2.69 / 3.07 / 3.31 / 3.49** | 0.899 / 0.786 |
-| METR-LA | STGCN | 2.73 / 3.10 / 3.33 / 3.51 | 0.893 / 0.778 |
+| METR-LA | Graph WaveNet | **2.69 / 3.07 / 3.31 / 3.49** | **0.923 / 0.848** |
+| METR-LA | STGCN | 2.73 / 3.10 / 3.33 / 3.51 | 0.918 / 0.838 |
 | METR-LA | LightGBM (baseline) | 3.05 / 3.48 / 3.70 / 3.85 | 0.907 / 0.831 |
 | METR-LA | Persistence (baseline) | 3.49 / 4.19 / 4.80 / 5.35 | 0.853 / 0.590 |
-| PEMS-BAY | Graph WaveNet | **1.30 / 1.63 / 1.81 / 1.94** | 0.920 / 0.789 |
-| PEMS-BAY | STGCN | 1.35 / 1.67 / 1.84 / 1.95 | 0.917 / 0.787 |
+| PEMS-BAY | Graph WaveNet | **1.30 / 1.63 / 1.81 / 1.94** | **0.943 / 0.854** |
+| PEMS-BAY | STGCN | 1.35 / 1.67 / 1.84 / 1.95 | 0.941 / 0.852 |
 | PEMS-BAY | LightGBM (baseline) | 1.41 / 1.77 / 1.95 / 2.06 | 0.938 / 0.844 |
 | PEMS-BAY | Persistence (baseline) | 1.59 / 2.17 / 2.63 / 3.04 | 0.882 / 0.529 |
 
@@ -31,8 +31,10 @@ the write-up is in [docs/gnn_report.md](../docs/gnn_report.md).
 | `graph.py` | normalized graph matrices (Chebyshev basis for STGCN, forward/backward transitions for Graph WaveNet) |
 | `models/stgcn.py`, `models/gwnet.py` | the models, pure PyTorch (no PyG) |
 | `train.py` | training with checkpoint every epoch, `--resume`, `--ckpt-dir`, early stopping, MLflow |
-| `congestion.py` | calibrated `p_congested` for all 12 steps; congestion analysis (onset, calendar prior) |
+| `congestion.py` | forecast-only calibrated probability for all 12 steps (input to the stack); congestion analysis (onset, calendar prior) |
+| `stack.py` | the exported `p_congested`: LightGBM on the GNN forecast + recent speeds + calendar, fitted on val (`GNN_PROBA=calibrated` for the forecast-only one) |
 | `export.py` | `forecast.parquet` (contract) + `topk.parquet`, metrics and tables |
+| `analysis.py` | robustness: day-block bootstrap intervals, gap to LightGBM, error by traffic regime, onset PR-AUC of every model |
 | `viz.py` | learned-adjacency heatmap / map / statistics, risk map HTML |
 | `__init__.py` | `gnn.predict(x_hist, adj, dataset, model)` (contract section 5) |
 | `../configs/gnn/*.yaml` | hyperparameters (paper defaults) per model × dataset |
@@ -44,6 +46,7 @@ the write-up is in [docs/gnn_report.md](../docs/gnn_report.md).
 # laptop (throttled: GPU ~50 % busy, low priority)
 OMP_NUM_THREADS=2 nice -n 19 python -m gnn.train --config configs/gnn/gwnet_metr-la.yaml --throttle 1.0
 python -m gnn.congestion --dataset metr-la --model gwnet
+python -m gnn.stack --dataset metr-la --model gwnet        # exported p_congested (fit on val)
 python -m gnn.viz --dataset metr-la --model gwnet          # --risk-only for stgcn
 python -m gnn.export --dataset metr-la --models gwnet stgcn
 
@@ -69,6 +72,6 @@ GPU time at full speed on a laptop RTX 4050 (an A100 slice is faster): METR-LA S
 
 - **The METR-LA checkpoints** were trained on 2026-12-14, before this repo existed. They used the DCRNN split by sample: training targets end at step 23,996 and validation targets at 27,410. The contract test split starts at 27,418, so the test data was never seen. The checkpoints were re-scored on the contract split with `--eval-only`. Their `run.json` keeps the original speed scaler (58.58 ± 12.83), and scaler.json gives the same value.
 - **The PEMS-BAY checkpoints** were trained on the contract split directly (2026-12-16/17). `data/processed/pems-bay` was built with `data_etl.benchmarks` from a local copy of `distances_bay_2017.csv` with a `from,to,cost` header added (the original file has none, so `make etl` fails with `KeyError: 'from'`).
-- **`p_congested`** is the forecast-only calibrated probability: isotonic regression on `(threshold − ŷ) / validation MAE`, fitted on val. On roads that are free-flowing now, the "+prior" variant adds the calendar frequency and the current state. It raises 60-min onset PR-AUC from 0.55 to 0.62, but it is reported in `congestion_table.md` only and is not exported.
+- **`p_congested`** (exported since Dec 18) is the stacked probability (`gnn/stack.py`): a LightGBM classifier on the GNN forecast, the last hour of speeds, the neighbours' speed and the calendar frequency, fitted on val. It beats LightGBM's own classifier at every horizon on both datasets (PR-AUC, AUROC, F1, precision@10; day-block bootstrap intervals in `docs/gnn_report.md` §5.5). The forecast-only calibrated probability (isotonic on `(threshold − ŷ) / validation MAE`) is its input and the fallback for a run without a stack (`GNN_PROBA=calibrated`).
 - **The learned adjacency** of Graph WaveNet is dense and long-range. Only 7 % (METR-LA) / 6 % (PEMS-BAY) of its 300 strongest links are road-graph neighbours, and their median length is the same as for random sensor pairs (10 km). It captures network-wide co-movement, not hidden roads.
 - **Baku-Sim:** `gnn.predict` raises `NotImplementedError` (so the demo falls back to the baselines) until a model is trained on `baku-sim`. Training uses the same command with `--dataset baku-sim`; add `flow` and `occupancy` to `features` if wanted.

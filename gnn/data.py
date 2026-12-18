@@ -7,6 +7,7 @@ This module only adds the model input encoding and a GPU-resident window batcher
 Paths (all overridable by environment variables, defaults are relative to the repo root):
     GNN_CKPT_ROOT   checkpoints/gnn          run folders <root>/<dataset>/<model>/
     TEAM9_OUTPUTS   outputs                  forecast files outputs/gnn/<dataset>/forecast.parquet ...
+    GNN_PROBA       stack                    p_congested variant: stack (gnn.stack) | calibrated
 """
 
 from __future__ import annotations
@@ -24,6 +25,13 @@ IN_LEN = 12
 OUT_LEN = 12
 REPORT_STEPS = (3, 6, 9, 12)  # 15/30/45/60 min, as required by the contract
 TIME_FEATURES = ("tod", "dow")  # already in [0, 1): fed to the model unscaled
+
+
+def default_proba() -> str:
+    """Which p_congested to serve / export: "stack" (default: LightGBM on the GNN forecast +
+    context, gnn.stack; falls back to "calibrated" for a run without a fitted stack) or
+    "calibrated" (forecast only, gnn.congestion). Env GNN_PROBA."""
+    return os.environ.get("GNN_PROBA", "stack")
 
 
 def ckpt_root() -> Path:
