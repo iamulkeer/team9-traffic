@@ -57,13 +57,14 @@ def read_net(net_file: Path):
     return sumolib.net.readNet(str(net_file), withInternal=False, withPrograms=True)
 
 
-def sensor_edges(net) -> list[str]:
+def sensor_edges(net, min_len: float = 5.0) -> list[str]:
     """Incoming edges of traffic-light junctions = where the 'virtual cameras' are."""
     edges = []
     for tls in net.getTrafficLights():
         for conn in tls.getConnections():
-            e = conn[0].getEdge().getID()
-            if e not in edges:
+            edge = conn[0].getEdge()
+            e = edge.getID()
+            if e not in edges and edge.getLength() >= min_len:
                 edges.append(e)
     return sorted(edges)
 
@@ -76,10 +77,13 @@ def detectors_xml(net, edges: list[str], out_file: str, det_len=150.0, freq=60) 
             if not lane.allows("passenger"):
                 continue
             L = lane.getLength()
-            ln = min(det_len, max(L - 1.0, 5.0))
+            if L < 1.0:
+                continue
+            ln = min(det_len, max(L - 0.1, 0.1))
+            pos = max(0.0, L - ln)
             lines.append(
                 f'    <laneAreaDetector id="e2_{lane.getID()}" lane="{lane.getID()}" '
-                f'pos="{L - ln:.2f}" length="{ln:.2f}" freq="{freq}" file="{out_file}"/>'
+                f'pos="{pos:.2f}" length="{ln:.2f}" freq="{freq}" file="{out_file}"/>'
             )
     lines.append("</additional>")
     return "\n".join(lines) + "\n"
