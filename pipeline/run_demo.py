@@ -59,15 +59,28 @@ def to_browser_mp4(src: Path, dst: Path) -> Path:
 def stage_cv(cfg, out: Path, man: dict):
     cams = []
     for cam in cfg.get("cameras", []):
-        cam_cfg = yaml.safe_load(Path(cam["config"]).read_text())
+        cam_cfg = yaml.safe_load(Path(cam["config"]).read_text(encoding="utf-8"))
+        pre_obs = Path(cam.get("precomputed_obs") or "")
+        pre_video = Path(cam.get("precomputed_video") or "")
         try:
             import cv as part2
 
             r = part2.infer_video(cam["video"], cam_cfg, out_dir=str(out / "cv"))
             obs, video, source = Path(r["cv_obs"]), Path(r["annotated_video"]), "part2"
         except (NotImplementedError, ImportError, FileNotFoundError) as e:
-            log("cv", f"{cam_cfg['camera_id']}: Part 2 not ready ({e.__class__.__name__}) -> mock")
-            obs, video, source = Path(cam["mock_obs"]), Path(cam["mock_video"]), "mock"
+            if cam.get("precomputed_obs") and pre_obs.exists():
+                # real Part 2 output computed on the GPU server (raw video / weights not on this machine)
+                log("cv", f"{cam_cfg['camera_id']}: no live inference ({e.__class__.__name__}) "
+                          f"-> precomputed Part 2 output {pre_obs}")  # fmt: skip
+                obs, source = pre_obs, "part2-precomputed"
+                has_video = cam.get("precomputed_video") and pre_video.exists()
+                video = pre_video if has_video else Path(cam["mock_video"])
+            else:
+                log(
+                    "cv",
+                    f"{cam_cfg['camera_id']}: Part 2 not ready ({e.__class__.__name__}) -> mock",
+                )
+                obs, video, source = Path(cam["mock_obs"]), Path(cam["mock_video"]), "mock"
         if not obs.exists():
             fallback_obs = Path("data/mock/cv_obs.parquet")
             log("cv", f"{cam_cfg['camera_id']}: {obs} not found -> {fallback_obs}")
@@ -159,8 +172,8 @@ def stage_forecast(cfg, out: Path, man: dict, ds, origin, x_hist):
     frames = []
     for model, path in (cfg.get("forecast_files") or {}).items():
         p = Path(str(path).format(dataset=name))
-        if not p.exists() and str(p).startswith("/data/teams/team9/"):
-            local_p = Path(str(p).removeprefix("/data/teams/team9/"))
+        if not p.exists() and p.as_posix().startswith("/data/teams/team9/"):  # as_posix: Windows
+            local_p = Path(p.as_posix().removeprefix("/data/teams/team9/"))
             if local_p.exists():
                 p = local_p
         if p.exists():
@@ -220,8 +233,8 @@ def stage_rl(cfg, out: Path, man: dict, live: pd.DataFrame):
     pc.columns = [f"p_cong_{c}min" for c in pc.columns]
     pc.reset_index().to_parquet(out / "pcong_for_rl.parquet", index=False)
     src = Path(cfg.get("rl_eval", ""))
-    if not src.exists() and str(src).startswith("/data/teams/team9/"):
-        local_src = Path(str(src).removeprefix("/data/teams/team9/"))
+    if not src.exists() and src.as_posix().startswith("/data/teams/team9/"):  # as_posix: Windows
+        local_src = Path(src.as_posix().removeprefix("/data/teams/team9/"))
         if local_src.exists():
             src = local_src
     source = "part5"
