@@ -5,8 +5,10 @@ out: outputs/demo
 
 cameras:
   - config: configs/cam01.yaml               # Part 2: MVI_40701 -> Azadlıq prospekti 179233991#1
-    video: data/videos/cam01.mp4           # raw video for cv.infer_video
-    mock_obs: docs/cv_results/cv_obs.parquet  # real Part 2 output, used if the video is missing
+    video: data/videos/cam01.mp4             # raw video for live cv.infer_video (on the GPU server)
+    precomputed_obs: docs/cv_results/cv_obs.parquet        # real Part 2 output, used when the raw
+    precomputed_video: docs/cv_results/annotated_cam01.mp4 #   video or the weights are not here
+    mock_obs: data/mock/cv_obs.parquet
     mock_video: data/mock/annotated.mp4
 
 # test-split forecasts written by Parts 3/4 (contract v1). {dataset} is substituted.
