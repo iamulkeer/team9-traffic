@@ -220,6 +220,10 @@ def stage_rl(cfg, out: Path, man: dict, live: pd.DataFrame):
     pc.columns = [f"p_cong_{c}min" for c in pc.columns]
     pc.reset_index().to_parquet(out / "pcong_for_rl.parquet", index=False)
     src = Path(cfg.get("rl_eval", ""))
+    if not src.exists() and str(src).startswith("/data/teams/team9/"):
+        local_src = Path(str(src).removeprefix("/data/teams/team9/"))
+        if local_src.exists():
+            src = local_src
     source = "part5"
     if not src.exists():
         src, source = Path(cfg["mock_rl_eval"]), "mock"
